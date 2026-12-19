@@ -93,10 +93,7 @@ export default function App() {
       return;
     }
 
-    for (const animation of scissorsRef.current.getAnimations({ subtree: true })) {
-      animation.currentTime = 0;
-    }
-    scissorsRef.current.classList.remove('at-rest');
+    scissorsRef.current.classList.remove('shreds-finished');
     setLoading(true);
     setShortUrl('');
     setExpiresAt('');
@@ -224,7 +221,7 @@ export default function App() {
               className="scissors-icon"
               ref={scissorsRef}
               onAnimationEnd={(event) => {
-                if (event.animationName === 'snipPress') event.currentTarget.classList.add('at-rest');
+                if (event.animationName === 'shredFallCenter') event.currentTarget.classList.add('shreds-finished');
               }}
             >
               <ScissorsIcon />

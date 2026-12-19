@@ -1,4 +1,4 @@
-import { FcUpRight } from 'react-icons/fc';
+import { LuArrowRight } from 'react-icons/lu';
 import PaperDefs from './PaperDefs.jsx';
 import PaperBackdrop from './PaperBackdrop.jsx';
 import MaskingTape from './MaskingTape.jsx';
@@ -31,7 +31,7 @@ export default function ExpiredLinkPage() {
               <span className="paper-btn__layer paper-btn__layer--mid" aria-hidden="true" />
               <span className="paper-btn__face" aria-hidden="true" />
               <span className="paper-btn__content">
-                Create a new link <FcUpRight className="icon-inline" />
+                Create a new link <LuArrowRight className="icon-inline" aria-hidden="true" />
               </span>
             </a>
           </section>

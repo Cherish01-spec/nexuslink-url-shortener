@@ -1,4 +1,4 @@
-import { FcHighPriority } from 'react-icons/fc';
+import { LuTriangleAlert, LuX } from 'react-icons/lu';
 import MaskingTape from './MaskingTape.jsx';
 
 export default function PaperToast({ visible, message, onClose }) {
@@ -11,9 +11,7 @@ export default function PaperToast({ visible, message, onClose }) {
       aria-atomic="true"
     >
       <MaskingTape variant="toast" className="paper-toast__tape" />
-      <span className="paper-toast__icon" aria-hidden="true">
-        <FcHighPriority />
-      </span>
+      <LuTriangleAlert className="paper-toast__icon" aria-hidden="true" />
       <span id="alertMessage" className="paper-toast__message">
         {message}
       </span>
@@ -25,7 +23,7 @@ export default function PaperToast({ visible, message, onClose }) {
         onClick={onClose}
         aria-label="Close notification"
       >
-        &times;
+        <LuX aria-hidden="true" />
       </button>
     </div>
   );

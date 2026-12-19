@@ -1,4 +1,4 @@
-import { FcLink, FcUpRight } from 'react-icons/fc';
+import { LuArrowRight, LuLink } from 'react-icons/lu';
 import PaperButton from './PaperButton.jsx';
 
 export default function PaperNav({ onCtaClick }) {
@@ -6,14 +6,14 @@ export default function PaperNav({ onCtaClick }) {
     <header className="paper-nav-wrap">
       <nav className="paper-nav" aria-label="Main navigation">
         <a href="#home" className="paper-logo" aria-label="NexusLink home">
-          <FcLink className="icon-inline paper-logo__icon" />
+          <LuLink className="icon-inline paper-logo__icon" aria-hidden="true" />
           <span className="paper-logo__text">
             Nexus<span className="paper-logo__accent">Link</span>
           </span>
         </a>
 
         <PaperButton onClick={onCtaClick} className="paper-nav__cta">
-          Shorten Free <FcUpRight className="icon-inline" />
+          Shorten Free <LuArrowRight className="icon-inline" aria-hidden="true" />
         </PaperButton>
       </nav>
 

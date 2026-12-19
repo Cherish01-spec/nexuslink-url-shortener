@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { FcOk, FcDocument, FcClock } from 'react-icons/fc';
+import { LuCheck, LuClock3, LuCopy } from 'react-icons/lu';
 
 function formatTimeRemaining(diffMs) {
   if (diffMs <= 0) return 'Expired';
@@ -63,17 +63,17 @@ export default function ResultTicket({ shortUrl, expiresAt, copied, onCopy }) {
           <span id="copyText" className="result-ticket__action">
             {copied ? (
               <>
-                — Copied! <FcOk className="icon-inline" />
+                <LuCheck className="icon-inline" aria-hidden="true" /> Copied!
               </>
             ) : (
               <>
-                — Click to copy <FcDocument className="icon-inline" />
+                <LuCopy className="icon-inline" aria-hidden="true" /> Click to copy
               </>
             )}
           </span>
           {expiryLabel && (
             <span className="result-ticket__expiry">
-              <FcClock className="icon-inline" /> {expiryLabel}
+              <LuClock3 className="icon-inline" aria-hidden="true" /> {expiryLabel}
             </span>
           )}
         </span>

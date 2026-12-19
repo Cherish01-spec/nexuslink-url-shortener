@@ -1,12 +1,5 @@
 import { useState, useRef, useLayoutEffect } from 'react';
-import {
-  FcLink,
-  FcClock,
-  FcAlarmClock,
-  FcOk,
-  FcFlashOn,
-  FcTodoList,
-} from 'react-icons/fc';
+import { LuClock3, LuCopy, LuHourglass, LuLockOpen, LuScissors, LuZap } from 'react-icons/lu';
 import PaperDefs from './components/PaperDefs.jsx';
 import PaperBackdrop from './components/PaperBackdrop.jsx';
 import PaperNav from './components/PaperNav.jsx';
@@ -25,10 +18,10 @@ const API_URL = `${API_BASE_URL}/api/shorten`;
 const REQUEST_TIMEOUT_MS = 12_000;
 
 const FEATURE_BADGES = [
-  { icon: FcOk, label: 'No login required' },
-  { icon: FcFlashOn, label: 'Instant results' },
-  { icon: FcAlarmClock, label: 'Expires in 24 hours' },
-  { icon: FcTodoList, label: 'Copy with one click' },
+  { icon: LuLockOpen, label: 'No login required' },
+  { icon: LuZap, label: 'Instant results' },
+  { icon: LuClock3, label: 'Expires in 24 hours' },
+  { icon: LuCopy, label: 'Copy with one click' },
 ];
 
 export default function App() {
@@ -341,11 +334,11 @@ export default function App() {
                 >
                   {loading ? (
                     <>
-                      <FcClock className="icon-inline" /> Shortening...
+                      <LuHourglass className="icon-inline" aria-hidden="true" /> Shortening...
                     </>
                   ) : (
                     <>
-                      <FcLink className="icon-inline" /> Shorten
+                      <LuScissors className="icon-inline" aria-hidden="true" /> Shorten
                     </>
                   )}
                 </PaperButton>
@@ -354,7 +347,7 @@ export default function App() {
               <div className="paper-badges" role="group" aria-label="Key benefits">
                 {FEATURE_BADGES.map(({ icon: Icon, label }) => (
                   <span key={label} className="paper-badge">
-                    <Icon className="icon-inline" />
+                    <Icon className="icon-inline" aria-hidden="true" />
                     <span>{label}</span>
                   </span>
                 ))}

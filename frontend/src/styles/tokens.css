@@ -1,0 +1,71 @@
+/* ==========================================================================
+   NexusLink — Hyper-Detailed Handcrafted Paper Cutout Design Tokens
+   Light source: natural soft studio light from top-left -> shadows bottom-right
+   ========================================================================== */
+
+:root {
+  /* Core Paper Material Palette */
+  --paper-navy: #172d4d;
+  --paper-navy-deep: #0f1f37;
+  --paper-cobalt: #315ead;
+  --paper-cobalt-mid: #244785;
+  --paper-dusty-blue: #83abc5;
+  --paper-dusty-blue-edge: #5d839c;
+  --paper-kraft: #c8ad8a;
+  --paper-kraft-edge: #937652;
+  --paper-cream: #f5f0e6;
+  --paper-cream-edge: #d8cdb7;
+  --paper-pulp: #efe8da;
+  --paper-ivory: #fffdf8;
+  --paper-yellow: #f4c542;
+  --paper-yellow-light: #fae07f;
+  --paper-yellow-edge: #be8c0c;
+  --paper-yellow-deep: #966b04;
+  --paper-red: #dc2626;
+  --paper-red-dark: #881b1b;
+
+  /* Ink & Adhesive */
+  --ink: #242424;
+  --ink-soft: #3a352e;
+  --ink-muted: #565047;
+  --ink-on-dark: #f7f2e8;
+  --ink-on-dark-muted: rgba(247, 242, 232, 0.9);
+  --tape-cream: rgba(245, 236, 215, 0.8);
+  --tape-edge: rgba(166, 140, 96, 0.42);
+
+  /* Typography */
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-body: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-hand: 'Caveat', 'Segoe Print', cursive;
+
+  /* Real Seamless Paper Material Textures (Vite-bundled, ~231KB total) */
+  --tex-cobalt: url('../assets/textures/cobalt-watercolor.jpg');
+  --tex-cream: url('../assets/textures/cream-cotton.jpg');
+  --tex-kraft: url('../assets/textures/kraft-paper.jpg');
+  --tex-yellow: url('../assets/textures/yellow-cardstock.jpg');
+  --tex-navy: url('../assets/textures/navy-cardstock.jpg');
+  --tex-dusty: url('../assets/textures/dusty-blue.jpg');
+
+  /* Physically Calibrated Paper Shadows (tight contact + soft ambient) */
+  --shadow-contact-sm: 1px 2px 1px rgba(16, 30, 52, 0.28), 2px 5px 10px rgba(16, 30, 52, 0.22);
+  --shadow-contact-md: 1px 2px 1px rgba(14, 26, 46, 0.3), 4px 9px 18px rgba(14, 26, 46, 0.28), 8px 18px 34px rgba(14, 26, 46, 0.18);
+  --shadow-contact-lg: 2px 3px 2px rgba(12, 24, 42, 0.34), 6px 12px 24px rgba(12, 24, 42, 0.3), 12px 24px 44px rgba(12, 24, 42, 0.2);
+
+  /* Organic Hand-Cut Radii */
+  --radius-paper-lg: 9px 13px 8px 11px / 11px 8px 13px 9px;
+  --radius-paper-md: 7px 10px 8px 9px / 9px 7px 10px 8px;
+  --radius-paper-sm: 5px 7px 6px 8px / 7px 5px 8px 6px;
+  --radius-pill: 18px 23px 20px 17px / 17px 21px 19px 22px;
+
+  /* Motion */
+  --ease-paper: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 140ms;
+  --dur-med: 260ms;
+  --dur-enter: 720ms;
+
+  /* Z-Layers */
+  --z-backdrop: 0;
+  --z-content: 10;
+  --z-nav: 100;
+  --z-toast: 1000;
+}

@@ -1,0 +1,23 @@
+{
+  "name": "nexuslink-backend",
+  "version": "1.0.0",
+  "private": true,
+  "main": "server.js",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "dev": "node --watch server.js",
+    "start": "node server.js",
+    "test": "node --test",
+    "db:check": "node scripts/checkDatabase.js",
+    "ensure-indexes": "node scripts/ensureIndexes.js",
+    "migrate-expiry": "node scripts/migrateExpiresAt.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "mongoose": "^9.13.6"
+  }
+}

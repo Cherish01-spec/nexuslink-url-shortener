@@ -1,0 +1,21 @@
+# Build outputs & dependencies
+node_modules/
+dist/
+target/
+
+# Environment files & local secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Logs & OS artifacts
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# IDE files
+.idea/
+*.iml

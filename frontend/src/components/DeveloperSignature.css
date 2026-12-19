@@ -1,0 +1,159 @@
+/* ==========================================================================
+   Handwritten Developer Signature — "Crafted by Cherish"
+   Pure cream ink directly on the cobalt watercolor paper (no card/border)
+   ========================================================================== */
+
+.dev-signature {
+  position: absolute;
+  left: calc(100% + clamp(28px, 3.6vw, 60px));
+  top: 72px;
+  z-index: 12;
+  width: clamp(175px, 14.5vw, 220px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translateY(-50%) rotate(-7.5deg);
+  pointer-events: none;
+  user-select: none;
+}
+
+.dev-signature__prefix {
+  font-family: 'Caveat', 'Segoe Print', cursive;
+  font-size: clamp(19px, 1.55vw, 23px);
+  font-weight: 600;
+  line-height: 1;
+  color: #F8EED8;
+  letter-spacing: 0.02em;
+  margin-bottom: -8px;
+  margin-left: 16px;
+  opacity: 0;
+  animation: devSigFade 250ms cubic-bezier(0.22, 1, 0.36, 1) 350ms forwards;
+}
+
+.dev-signature__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.dev-signature__stroke {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+}
+
+/* Step 2: natural pen-writing sequence for "C" then "herish" */
+.dev-signature__stroke--c {
+  animation: devSigWrite 480ms cubic-bezier(0.32, 0.04, 0.35, 1) 560ms forwards;
+}
+
+.dev-signature__stroke--body {
+  animation: devSigWrite 980ms cubic-bezier(0.28, 0.06, 0.38, 1) 960ms forwards;
+}
+
+.dev-signature__dot {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.4);
+  animation: devSigDot 180ms cubic-bezier(0.22, 1, 0.36, 1) 1760ms forwards;
+}
+
+/* Step 3 & 4: two tapered golden-yellow underlines drawing left-to-right */
+.dev-signature__underline {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+}
+
+.dev-signature__underline--1 {
+  animation: devSigWrite 300ms cubic-bezier(0.22, 1, 0.36, 1) 1900ms forwards;
+}
+
+.dev-signature__underline--2 {
+  animation: devSigWrite 200ms cubic-bezier(0.22, 1, 0.36, 1) 2180ms forwards;
+}
+
+@keyframes devSigFade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 0.96;
+    transform: translateY(0);
+  }
+}
+
+@keyframes devSigWrite {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes devSigDot {
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ==========================================================================
+   Responsive Positioning
+   ========================================================================== */
+
+/* Laptop (1180px – 1279px): keep beside input container with clean clearance */
+@media (max-width: 1279px) and (min-width: 1180px) {
+  .dev-signature {
+    left: calc(100% + 26px);
+    top: 72px;
+  }
+}
+
+/* Below 1180px: move cleanly beneath the URL form & result ticket */
+@media (max-width: 1179px) {
+  .dev-signature {
+    position: relative;
+    left: auto;
+    top: auto;
+    align-self: flex-end;
+    transform: rotate(-7.5deg);
+    margin-top: 26px;
+    margin-right: clamp(8px, 5vw, 48px);
+    margin-bottom: 48px;
+  }
+}
+
+/* Tablet & Mobile (< 768px) */
+@media (max-width: 767px) {
+  .dev-signature {
+    margin-top: 24px;
+    margin-right: 12px;
+    margin-bottom: 72px; /* clear breathing room above bottom-right paper peel */
+    width: clamp(125px, 36vw, 155px);
+  }
+
+  .dev-signature__prefix {
+    font-size: 17px;
+    margin-bottom: -6px;
+  }
+}
+
+/* Reduced motion: show finished signature immediately */
+@media (prefers-reduced-motion: reduce) {
+  .dev-signature__prefix {
+    opacity: 0.96;
+    animation: none;
+  }
+
+  .dev-signature__stroke,
+  .dev-signature__underline {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+
+  .dev-signature__dot {
+    opacity: 1;
+    transform: scale(1);
+    animation: none;
+  }
+}

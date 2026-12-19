@@ -955,6 +955,175 @@ body {
   background: var(--paper-yellow);
 }
 
+/* Keep phone-sized views static, including short touch screens in landscape. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 600px)
+    and ((min-height: 500px) or (pointer: fine) or (min-width: 1024px)) {
+  /* Leave room for the moving edge when the signature sits beside the form. */
+  @media (min-width: 1180px) {
+    .paper-corner-br {
+      max-width: max(80px, 90vh - 300px);
+    }
+  }
+
+  .paper-layer--tl-dusty { transform-origin: top left; animation: layerGlideA 4.2s ease-in-out infinite alternate; }
+  .paper-layer--tl-navy { transform-origin: top left; animation: layerGlideB 3.3s ease-in-out -1.1s infinite alternate; }
+  .paper-layer--tl-kraft { transform-origin: top left; animation: layerRockA 2.7s ease-in-out -0.6s infinite alternate; }
+  .paper-layer--tr-navy { transform-origin: top right; animation: layerGlideB 4.4s ease-in-out -1.4s infinite alternate; }
+  .paper-layer--tr-dusty { transform-origin: top right; animation: layerGlideA 3.5s ease-in-out -2.1s infinite alternate; }
+  .paper-layer--tr-kraft { transform-origin: top right; animation: layerRockB 2.9s ease-in-out -0.8s infinite alternate; }
+  .paper-layer--bl-dusty { transform-origin: bottom left; animation: layerGlideC 4.1s ease-in-out -0.9s infinite alternate; }
+  .paper-layer--bl-navy { transform-origin: bottom left; animation: layerGlideD 3.2s ease-in-out -1.8s infinite alternate; }
+  .paper-layer--bl-kraft { transform-origin: bottom left; animation: layerRockA 2.8s ease-in-out -0.4s infinite alternate; }
+  .paper-layer--br-navy { transform-origin: bottom right; animation: layerGlideD 4.3s ease-in-out -0.5s infinite alternate; }
+  .paper-layer--br-dusty { transform-origin: bottom right; animation: layerGlideC 3.4s ease-in-out -1.6s infinite alternate; }
+  .paper-layer--br-kraft { transform-origin: bottom right; animation: layerRockB 2.6s ease-in-out -1.2s infinite alternate; }
+
+  .paper-bits-layer > * {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .paper-star--a { animation: starFloatSpin 7.3s ease-in-out -1.2s infinite; }
+  .paper-star--b { animation: starFloatSpinRev 8.9s ease-in-out -3.7s infinite; }
+  .paper-star--c { animation: starFloatSpin 6.7s ease-in-out -2.1s infinite; }
+  .paper-star--d { animation: starFloatSpinRev 7.9s ease-in-out -0.6s infinite; }
+
+  .paper-strip--a { animation: stripFlutterA 5.9s ease-in-out -0.9s infinite; }
+  .paper-strip--b { animation: stripFlutterB 6.4s ease-in-out -2.6s infinite; }
+  .paper-strip--c { animation: stripFlutterA 7.1s ease-in-out -4.1s infinite; }
+  .paper-strip--d { animation: stripFlutterC 5.3s ease-in-out -1.4s infinite; }
+  .paper-strip--e { animation: stripFlutterB 8.3s ease-in-out -3.2s infinite; }
+  .paper-strip--f { animation: stripFlutterC 6.9s ease-in-out -0.4s infinite; }
+  .paper-strip--g { animation: stripFlutterA 7.6s ease-in-out -5.1s infinite; }
+  .paper-strip--h { animation: stripFlutterB 5.7s ease-in-out -2.2s infinite; }
+  .paper-strip--i { animation: stripFlutterC 6.1s ease-in-out -3.5s infinite; }
+  .paper-strip--j { animation: stripFlutterA 8.1s ease-in-out -1.7s infinite; }
+
+  .paper-dot--a { animation: dotDriftA 6.3s ease-in-out -1.1s infinite; }
+  .paper-dot--b { animation: dotDriftB 7.7s ease-in-out -3.8s infinite; }
+  .paper-dot--c { animation: dotDriftA 8.5s ease-in-out -2.4s infinite; }
+  .paper-dot--d { animation: dotDriftB 5.8s ease-in-out -0.7s infinite; }
+  .paper-dot--e { animation: dotDriftA 7.2s ease-in-out -4.6s infinite; }
+  .paper-dot--f { animation: dotDriftB 6.6s ease-in-out -2.9s infinite; }
+  .paper-dot--g { animation: dotDriftA 7.9s ease-in-out -5.2s infinite; }
+
+  .fleck--1 { animation: fleckDriftA 9.7s ease-in-out -1.2s infinite; }
+  .fleck--2 { animation: fleckDriftB 11.3s ease-in-out -3.8s infinite; }
+  .fleck--3 { animation: fleckDriftC 12.1s ease-in-out -5.4s infinite; }
+  .fleck--4 { animation: fleckDriftB 10.7s ease-in-out -2.1s infinite; }
+  .fleck--5 { animation: fleckDriftA 8.9s ease-in-out -4.2s infinite; }
+  .fleck--6 { animation: fleckDriftC 11.9s ease-in-out -0.6s infinite; }
+  .fleck--7 { animation: fleckDriftC 9.3s ease-in-out -3.1s infinite; }
+  .fleck--8 { animation: fleckDriftA 10.9s ease-in-out -6.3s infinite; }
+
+  @keyframes layerGlideA {
+    0%   { transform: translate3d(-10px, -10px, 0) rotate(-1.8deg); }
+    50%  { transform: translate3d(18px, 14px, 0) rotate(1.6deg); }
+    100% { transform: translate3d(28px, -6px, 0) rotate(2.8deg); }
+  }
+
+  @keyframes layerGlideB {
+    0%   { transform: translate3d(24px, 8px, 0) rotate(2.6deg); }
+    50%  { transform: translate3d(-12px, 20px, 0) rotate(-1.6deg); }
+    100% { transform: translate3d(-22px, -8px, 0) rotate(-2.9deg); }
+  }
+
+  @keyframes layerGlideC {
+    0%   { transform: translate3d(-12px, 14px, 0) rotate(2.4deg); }
+    50%  { transform: translate3d(22px, -18px, 0) rotate(-1.8deg); }
+    100% { transform: translate3d(30px, 8px, 0) rotate(-3.1deg); }
+  }
+
+  @keyframes layerGlideD {
+    0%   { transform: translate3d(20px, -22px, 0) rotate(-2.6deg); }
+    50%  { transform: translate3d(-18px, 12px, 0) rotate(2.1deg); }
+    100% { transform: translate3d(-26px, -12px, 0) rotate(3deg); }
+  }
+
+  @keyframes layerRockA {
+    0%   { transform: translate3d(-8px, 8px, 0) rotate(-4.2deg); }
+    50%  { transform: translate3d(14px, -14px, 0) rotate(1.6deg); }
+    100% { transform: translate3d(20px, -4px, 0) rotate(4.4deg); }
+  }
+
+  @keyframes layerRockB {
+    0%   { transform: translate3d(10px, -8px, 0) rotate(4.2deg); }
+    50%  { transform: translate3d(-16px, -18px, 0) rotate(-1.8deg); }
+    100% { transform: translate3d(-20px, 8px, 0) rotate(-4.4deg); }
+  }
+
+  @keyframes starFloatSpin {
+    0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); opacity: 0.9; }
+    30%  { transform: translate3d(5px, -8px, 0) rotate(42deg) scale(1.16); opacity: 1; }
+    65%  { transform: translate3d(-4px, -13px, 0) rotate(98deg) scale(0.92); opacity: 0.84; }
+    100% { transform: translate3d(0, 0, 0) rotate(180deg) scale(1); opacity: 0.9; }
+  }
+
+  @keyframes starFloatSpinRev {
+    0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); opacity: 0.92; }
+    35%  { transform: translate3d(-6px, -7px, 0) rotate(-52deg) scale(1.18); opacity: 1; }
+    70%  { transform: translate3d(4px, 4px, 0) rotate(-118deg) scale(0.88); opacity: 0.82; }
+    100% { transform: translate3d(0, 0, 0) rotate(-180deg) scale(1); opacity: 0.92; }
+  }
+
+  @keyframes stripFlutterA {
+    0%   { transform: translate3d(0, 0, 0) rotate(0deg) scaleY(1); }
+    25%  { transform: translate3d(7px, -9px, 0) rotate(18deg) scaleY(0.72); }
+    55%  { transform: translate3d(2px, -15px, 0) rotate(-12deg) scaleY(1.04); }
+    80%  { transform: translate3d(-6px, -5px, 0) rotate(24deg) scaleY(0.68); }
+    100% { transform: translate3d(0, 0, 0) rotate(0deg) scaleY(1); }
+  }
+
+  @keyframes stripFlutterB {
+    0%   { transform: translate3d(0, 0, 0) rotate(0deg) scaleX(1); }
+    30%  { transform: translate3d(-8px, -10px, 0) rotate(-26deg) scaleX(0.78); }
+    65%  { transform: translate3d(5px, -4px, 0) rotate(16deg) scaleX(1.02); }
+    100% { transform: translate3d(0, 0, 0) rotate(0deg) scaleX(1); }
+  }
+
+  @keyframes stripFlutterC {
+    0%   { transform: translate3d(0, 0, 0) rotate(0deg) scaleY(1); }
+    28%  { transform: translate3d(-6px, -12px, 0) rotate(22deg) scaleY(0.66); }
+    62%  { transform: translate3d(7px, -6px, 0) rotate(-18deg) scaleY(0.95); }
+    100% { transform: translate3d(0, 0, 0) rotate(0deg) scaleY(1); }
+  }
+
+  @keyframes dotDriftA {
+    0%   { transform: translate3d(0, 0, 0) scale(1); }
+    33%  { transform: translate3d(6px, -9px, 0) scale(1.18); }
+    66%  { transform: translate3d(-5px, -4px, 0) scale(0.9); }
+    100% { transform: translate3d(0, 0, 0) scale(1); }
+  }
+
+  @keyframes dotDriftB {
+    0%   { transform: translate3d(0, 0, 0) scale(1); }
+    38%  { transform: translate3d(-7px, -6px, 0) scale(1.15); }
+    72%  { transform: translate3d(5px, 6px, 0) scale(0.88); }
+    100% { transform: translate3d(0, 0, 0) scale(1); }
+  }
+
+  @keyframes fleckDriftA {
+    0%   { transform: translate3d(0, 0, 0) rotate(12deg) scaleY(1); opacity: 0.72; }
+    35%  { transform: translate3d(14px, -18px, 0) rotate(58deg) scaleY(0.68); opacity: 0.95; }
+    70%  { transform: translate3d(-10px, -28px, 0) rotate(-24deg) scaleY(0.96); opacity: 0.8; }
+    100% { transform: translate3d(0, 0, 0) rotate(12deg) scaleY(1); opacity: 0.72; }
+  }
+
+  @keyframes fleckDriftB {
+    0%   { transform: translate3d(0, 0, 0) rotate(-18deg) scale(1); opacity: 0.68; }
+    40%  { transform: translate3d(-16px, -14px, 0) rotate(42deg) scale(1.12); opacity: 0.92; }
+    75%  { transform: translate3d(10px, 10px, 0) rotate(-68deg) scale(0.88); opacity: 0.75; }
+    100% { transform: translate3d(0, 0, 0) rotate(-18deg) scale(1); opacity: 0.68; }
+  }
+
+  @keyframes fleckDriftC {
+    0%   { transform: translate3d(0, 0, 0) rotate(24deg) scaleX(1); opacity: 0.65; }
+    35%  { transform: translate3d(12px, 14px, 0) rotate(-40deg) scaleX(0.72); opacity: 0.9; }
+    68%  { transform: translate3d(-14px, -12px, 0) rotate(66deg) scaleX(1.04); opacity: 0.78; }
+    100% { transform: translate3d(0, 0, 0) rotate(24deg) scaleX(1); opacity: 0.65; }
+  }
+}
+
 @keyframes shredFallLeft {
   0%   { transform: translate3d(0, -3.33%, 0) rotate(0deg) scaleY(1); opacity: 0; }
   15%  { opacity: 1; }

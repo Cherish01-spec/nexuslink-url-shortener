@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useLayoutEffect } from 'react';
 import {
   FcLink,
   FcClock,
@@ -35,7 +35,6 @@ export default function App() {
   const isExpiredRoute =
     typeof window !== 'undefined' && /^\/expired\/?$/.test(window.location.pathname);
 
-  const [urlInput, setUrlInput] = useState('');
   const [shortUrl, setShortUrl] = useState('');
   const [expiresAt, setExpiresAt] = useState('');
   const [loading, setLoading] = useState(false);
@@ -43,11 +42,24 @@ export default function App() {
   const [toast, setToast] = useState({ visible: false, message: '' });
 
   const inputRef = useRef(null);
+  const scissorsRef = useRef(null);
+  const requestRef = useRef(null);
   const toastTimerRef = useRef(null);
   const copyTimerRef = useRef(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    window.dispatchEvent(new Event('nexus-ready'));
+
+    const syncVisibility = () => {
+      document.documentElement.classList.toggle('page-hidden', document.hidden);
+    };
+    syncVisibility();
+    document.addEventListener('visibilitychange', syncVisibility);
     return () => {
+      document.removeEventListener('visibilitychange', syncVisibility);
+      document.documentElement.classList.remove('page-hidden');
+      requestRef.current?.abort();
+      requestRef.current = null;
       clearTimeout(toastTimerRef.current);
       clearTimeout(copyTimerRef.current);
     };
@@ -72,20 +84,26 @@ export default function App() {
 
   const handleShorten = async (event) => {
     if (event) event.preventDefault();
-    if (loading) return;
+    if (requestRef.current) return;
 
+    const urlInput = inputRef.current.value;
     const validation = validateUrl(urlInput);
     if (!validation.valid) {
       showToast(validation.error);
       return;
     }
 
+    for (const animation of scissorsRef.current.getAnimations({ subtree: true })) {
+      animation.currentTime = 0;
+    }
+    scissorsRef.current.classList.remove('at-rest');
     setLoading(true);
     setShortUrl('');
     setExpiresAt('');
     setCopied(false);
 
     const controller = new AbortController();
+    requestRef.current = controller;
     const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
     try {
@@ -100,7 +118,7 @@ export default function App() {
         const data = await response.json();
         setShortUrl(data.shortUrl);
         setExpiresAt(data.expiresAt || '');
-        setUrlInput('');
+        if (inputRef.current?.value === urlInput) inputRef.current.value = '';
       } else if (response.status === 429) {
         showToast('Too many requests. Please wait a moment and try again.');
       } else if (response.status === 503) {
@@ -116,6 +134,7 @@ export default function App() {
         showToast(errorMessage);
       }
     } catch (error) {
+      if (!requestRef.current) return;
       if (error?.name === 'AbortError') {
         showToast('Request timed out. Please try again.');
       } else {
@@ -124,7 +143,10 @@ export default function App() {
       }
     } finally {
       clearTimeout(timeoutId);
-      setLoading(false);
+      if (requestRef.current) {
+        requestRef.current = null;
+        setLoading(false);
+      }
     }
   };
 
@@ -198,7 +220,13 @@ export default function App() {
               <span className="tape-ribbon__text">URL</span>
             </div>
 
-            <div className="scissors-icon">
+            <div
+              className="scissors-icon"
+              ref={scissorsRef}
+              onAnimationEnd={(event) => {
+                if (event.animationName === 'snipPress') event.currentTarget.classList.add('at-rest');
+              }}
+            >
               <ScissorsIcon />
             </div>
 
@@ -306,8 +334,6 @@ export default function App() {
                   autoComplete="url"
                   id="longUrlInput"
                   className="paper-input"
-                  value={urlInput}
-                  onChange={(e) => setUrlInput(e.target.value)}
                   placeholder="Paste your long URL here... (e.g. example.com/page)"
                 />
                 <PaperButton
@@ -328,7 +354,7 @@ export default function App() {
                 </PaperButton>
               </div>
 
-              <div className="paper-badges" aria-label="Key benefits">
+              <div className="paper-badges" role="group" aria-label="Key benefits">
                 {FEATURE_BADGES.map(({ icon: Icon, label }) => (
                   <span key={label} className="paper-badge">
                     <Icon className="icon-inline" />

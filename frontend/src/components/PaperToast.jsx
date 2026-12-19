@@ -19,6 +19,7 @@ export default function PaperToast({ visible, message, onClose }) {
       </span>
       <button
         id="closeAlert"
+        tabIndex={visible ? 0 : -1}
         type="button"
         className="paper-toast__close"
         onClick={onClose}

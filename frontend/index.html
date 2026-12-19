@@ -15,19 +15,121 @@
     />
     <meta property="og:type" content="website" />
     <meta name="theme-color" content="#172D4D" />
+    <style>
+      html { background: #315ead; color: #f7f2e8; }
+      #startup:not([hidden]) {
+        position: fixed;
+        inset: 0;
+        z-index: 1100;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 12px;
+        background: #315ead;
+        font: 600 16px/1.5 system-ui, sans-serif;
+        text-align: center;
+      }
+      #startup button {
+        padding: 10px 20px;
+        border: 2px solid #242424;
+        border-radius: 7px;
+        background: #f4c542;
+        color: #242424;
+        font: inherit;
+        cursor: pointer;
+      }
+      #startup[inert] {
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 180ms ease-out;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        #startup g {
+          transform-origin: 62px 32px;
+          animation: cut 900ms ease-in-out infinite;
+        }
+        #startup g + g { --angle: -13deg; }
+        #startup[inert] g { animation-play-state: paused; }
+        @keyframes cut {
+          0%, 100% { transform: rotate(var(--angle, 13deg)); }
+          50% { transform: rotate(0deg); }
+        }
+      }
+    </style>
     <link
       rel="icon"
       type="image/svg+xml"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23172D4D'/%3E%3Ccircle cx='24' cy='32' r='10' fill='none' stroke='%23F4C542' stroke-width='6'/%3E%3Ccircle cx='40' cy='32' r='10' fill='none' stroke='%23F5F0E6' stroke-width='6'/%3E%3C/svg%3E"
     />
+    <link rel="preload" as="image" href="/src/assets/textures/navy-cardstock.jpg" fetchpriority="high" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500..800&display=swap"
+      media="print" onload="this.media='all'"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@600..700&amp;family=Fraunces:opsz,wght@9..144,800&amp;display=swap&amp;text=URL%20Shortener.%20Share.%20Simplify.%20Crafted%20by%20snip!%20View%20more%20works%20Snip!%20This%20link%20is%20gone."
+      media="print" onload="this.media='all'"
       rel="stylesheet"
     />
   </head>
   <body>
+    <noscript>Please enable JavaScript to use NexusLink.</noscript>
+    <div id="startup" hidden>
+      <svg width="164" height="64" viewBox="0 0 164 64" fill="none" aria-hidden="true">
+        <path d="M74 32H161" stroke="#f4c542" stroke-width="3" stroke-dasharray="6 6" />
+        <g>
+          <path d="M32 23L62 29L104 32L61 35Z" fill="#fffdf8" stroke="#172d4d" stroke-width="2" />
+          <ellipse cx="23" cy="19" rx="12" ry="8" stroke="#dc2626" stroke-width="7" />
+        </g>
+        <g>
+          <path d="M32 41L62 35L104 32L61 29Z" fill="#efe8da" stroke="#172d4d" stroke-width="2" />
+          <ellipse cx="23" cy="45" rx="12" ry="8" stroke="#dc2626" stroke-width="7" />
+        </g>
+        <circle cx="62" cy="32" r="5" fill="#f4c542" stroke="#172d4d" stroke-width="2" />
+      </svg>
+      <p role="status">Getting things ready…</p>
+      <button type="button" hidden>Try again</button>
+    </div>
+    <script>
+      (() => {
+        const loader = document.getElementById('startup');
+        const retry = loader.querySelector('button');
+        const reveal = setTimeout(() => { loader.hidden = false; }, 400 - performance.now());
+        const slow = setTimeout(() => recover('Taking a little longer than expected…'), 10000 - performance.now());
+        retry.onclick = () => location.reload();
+
+        function recover(message) {
+          clearTimeout(reveal);
+          clearTimeout(slow);
+          loader.hidden = false;
+          loader.querySelector('svg')?.remove();
+          loader.querySelector('p').textContent = message;
+          retry.hidden = false;
+        }
+
+        function failed(event) {
+          if (event.target === window || event.target.matches?.('script[type="module"]')) {
+            recover("Couldn't load NexusLink.");
+          }
+        }
+
+        window.addEventListener('error', failed, true);
+        window.addEventListener('nexus-ready', () => {
+          clearTimeout(reveal);
+          clearTimeout(slow);
+          window.removeEventListener('error', failed, true);
+          if (loader.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            loader.remove();
+            return;
+          }
+          loader.inert = true;
+          setTimeout(() => loader.remove(), 180);
+        }, { once: true });
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

@@ -32,7 +32,7 @@
   width: 100%;
   height: 100%;
   display: block;
-  overflow: visible;
+  overflow: hidden;
   pointer-events: none;
   shape-rendering: geometricPrecision;
 }
@@ -50,7 +50,7 @@
 .paper-peel__label {
   position: absolute;
   right: clamp(14px, 1.8vw, 24px);
-  bottom: clamp(14px, 1.9vw, 26px);
+  bottom: max(clamp(19px, 1.9vw, 26px), env(safe-area-inset-bottom));
   z-index: 3;
   display: inline-flex;
   flex-direction: column;
@@ -69,7 +69,7 @@
 }
 
 .paper-peel__text {
-  font-family: 'Caveat', 'Segoe Print', cursive;
+  font-family: var(--font-hand);
   font-size: clamp(19px, 1.65vw, 23px);
   font-weight: 700;
   line-height: 1;
@@ -99,40 +99,42 @@
    State 2 — Hover & Keyboard Focus (peels further up-left naturally)
    ========================================================================== */
 
-.portfolio-paper-peel:hover .paper-peel__underlay,
-.portfolio-paper-peel:focus-visible .paper-peel__underlay {
-  transform: scale(1.09);
-}
-
-.portfolio-paper-peel:hover .paper-peel__flap,
-.portfolio-paper-peel:focus-visible .paper-peel__flap {
-  transform: translate(-12px, -11px) scale(1.07) rotate(-2.5deg);
-}
-
 .paper-peel__shadow {
   opacity: 0.85;
 }
 
-.portfolio-paper-peel:hover .paper-peel__shadow,
-.portfolio-paper-peel:focus-visible .paper-peel__shadow {
-  opacity: 1;
-  transform: scale(1.04);
-}
+@media (hover: hover) and (pointer: fine) {
+  .portfolio-paper-peel:hover .paper-peel__underlay,
+  .portfolio-paper-peel:focus-visible .paper-peel__underlay {
+    transform: scale(1.09);
+  }
 
-.portfolio-paper-peel:hover .paper-peel__label,
-.portfolio-paper-peel:focus-visible .paper-peel__label {
-  transform: rotate(-16deg) translate(-2px, -3px);
-}
+  .portfolio-paper-peel:hover .paper-peel__flap,
+  .portfolio-paper-peel:focus-visible .paper-peel__flap {
+    transform: translate(-12px, -11px) scale(1.07) rotate(-2.5deg);
+  }
 
-.portfolio-paper-peel:hover .paper-peel__arrow,
-.portfolio-paper-peel:focus-visible .paper-peel__arrow {
-  transform: translate(3px, -3px);
-}
+  .portfolio-paper-peel:hover .paper-peel__shadow,
+  .portfolio-paper-peel:focus-visible .paper-peel__shadow {
+    opacity: 1;
+    transform: scale(1.04);
+  }
 
-.portfolio-paper-peel:hover .paper-peel__underline,
-.portfolio-paper-peel:focus-visible .paper-peel__underline {
-  transform: scaleX(1.08);
-  opacity: 1;
+  .portfolio-paper-peel:hover .paper-peel__label,
+  .portfolio-paper-peel:focus-visible .paper-peel__label {
+    transform: rotate(-16deg) translate(-2px, -3px);
+  }
+
+  .portfolio-paper-peel:hover .paper-peel__arrow,
+  .portfolio-paper-peel:focus-visible .paper-peel__arrow {
+    transform: translate(3px, -3px);
+  }
+
+  .portfolio-paper-peel:hover .paper-peel__underline,
+  .portfolio-paper-peel:focus-visible .paper-peel__underline {
+    transform: scaleX(1.08);
+    opacity: 1;
+  }
 }
 
 /* State 4 — Tactile Click Press */
@@ -169,7 +171,7 @@
 
   .paper-peel__label {
     right: 14px;
-    bottom: 14px;
+    bottom: max(18px, env(safe-area-inset-bottom));
   }
 
   .paper-peel__text {
@@ -185,7 +187,7 @@
 
   .paper-peel__label {
     right: 10px;
-    bottom: 12px;
+    bottom: max(16px, env(safe-area-inset-bottom));
     transform: rotate(-14deg);
   }
 
@@ -201,17 +203,17 @@
 
 @media (max-width: 420px) {
   .portfolio-paper-peel {
-    width: 158px;
-    height: 112px;
+    width: clamp(136px, 43vw, 158px);
+    height: clamp(96px, 30.5vw, 112px);
   }
 
   .paper-peel__label {
     right: 8px;
-    bottom: 10px;
+    bottom: max(15px, env(safe-area-inset-bottom));
   }
 
   .paper-peel__text {
-    font-size: 15.5px;
+    font-size: clamp(14px, 4.4vw, 15.5px);
   }
 }
 

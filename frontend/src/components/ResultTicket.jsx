@@ -1,12 +1,7 @@
 import { useEffect, useState } from 'react';
 import { FcOk, FcDocument, FcClock } from 'react-icons/fc';
 
-function formatTimeRemaining(expiresAtIso, nowMs) {
-  if (!expiresAtIso) return '';
-  const targetMs = new Date(expiresAtIso).getTime();
-  if (Number.isNaN(targetMs)) return '';
-
-  const diffMs = targetMs - nowMs;
+function formatTimeRemaining(diffMs) {
   if (diffMs <= 0) return 'Expired';
 
   const totalMinutes = Math.floor(diffMs / 60_000);
@@ -19,18 +14,36 @@ function formatTimeRemaining(expiresAtIso, nowMs) {
 }
 
 export default function ResultTicket({ shortUrl, expiresAt, copied, onCopy }) {
-  const [nowMs, setNowMs] = useState(() => Date.now());
+  const [expiryLabel, setExpiryLabel] = useState('');
 
   useEffect(() => {
-    if (!expiresAt) return undefined;
-    setNowMs(Date.now());
-    const timer = setInterval(() => setNowMs(Date.now()), 30_000);
-    return () => clearInterval(timer);
+    const target = Date.parse(expiresAt);
+    if (Number.isNaN(target)) {
+      setExpiryLabel('');
+      return;
+    }
+
+    let timer;
+    function updateCountdown() {
+      clearTimeout(timer);
+      if (document.hidden) return;
+      const remaining = target - Date.now();
+      setExpiryLabel(formatTimeRemaining(remaining));
+      if (remaining > 0) {
+        const nextMinute = remaining % 60_000 + 1;
+        timer = setTimeout(updateCountdown, Math.min(remaining, nextMinute));
+      }
+    }
+
+    updateCountdown();
+    document.addEventListener('visibilitychange', updateCountdown);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', updateCountdown);
+    };
   }, [expiresAt]);
 
   if (!shortUrl) return null;
-
-  const expiryLabel = formatTimeRemaining(expiresAt, nowMs);
 
   return (
     <div className="result-ticket-wrap">

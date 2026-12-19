@@ -3,7 +3,7 @@ import './DeveloperSignature.css';
 
 const DeveloperSignature = memo(function DeveloperSignature() {
   return (
-    <div className="dev-signature" aria-label="Crafted by Cherish">
+    <div className="dev-signature" role="img" aria-label="Crafted by Cherish">
       <span className="dev-signature__prefix" aria-hidden="true">
         Crafted by
       </span>

@@ -3,6 +3,23 @@
    Light source: natural soft studio light from top-left -> shadows bottom-right
    ========================================================================== */
 
+@font-face {
+  font-family: 'Jakarta Fallback';
+  src: local('Arial');
+  size-adjust: 105%;
+  ascent-override: 96%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+
+/* Keep the rotated portfolio label inside the fold while Caveat loads. */
+@font-face {
+  font-family: 'Caveat Fallback';
+  src: local('Segoe Print Bold'), local('Segoe Print'), local('Arial Bold'), local('Roboto Bold');
+  font-weight: 600 700;
+  size-adjust: 72%;
+}
+
 :root {
   /* Core Paper Material Palette */
   --paper-navy: #172d4d;
@@ -35,8 +52,8 @@
 
   /* Typography */
   --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
-  --font-body: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
-  --font-hand: 'Caveat', 'Segoe Print', cursive;
+  --font-body: 'Plus Jakarta Sans', 'Jakarta Fallback', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-hand: 'Caveat', 'Caveat Fallback', cursive;
 
   /* Real Seamless Paper Material Textures (Vite-bundled, ~231KB total) */
   --tex-cobalt: url('../assets/textures/cobalt-watercolor.jpg');
@@ -61,7 +78,6 @@
   --ease-paper: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-fast: 140ms;
   --dur-med: 260ms;
-  --dur-enter: 720ms;
 
   /* Z-Layers */
   --z-backdrop: 0;

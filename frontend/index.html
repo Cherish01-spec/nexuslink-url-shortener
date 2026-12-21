@@ -6,15 +6,14 @@
     <title>NexusLink — Free URL Shortener</title>
     <meta
       name="description"
-      content="Transform long URLs into clean, shareable short links instantly with NexusLink — no sign-up required."
+      content="Turn a long URL into a public NexusLink that expires in 24 hours. Free to use, with no sign-up required."
     />
-    <meta property="og:title" content="NexusLink — Free URL Shortener" />
-    <meta
-      property="og:description"
-      content="Transform long URLs into clean, shareable short links instantly — no sign-up required."
-    />
-    <meta property="og:type" content="website" />
     <meta name="theme-color" content="#172D4D" />
+    <link rel="canonical" href="https://nexuslink-url-shortener.vercel.app/" />
+    <meta property="og:title" content="NexusLink — Free URL Shortener" />
+    <meta property="og:description" content="Shorten a long address into a public link that expires in 24 hours. No sign-up required." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://nexuslink-url-shortener.vercel.app/" />
     <style>
       html { background: #315ead; color: #f7f2e8; }
       #startup:not([hidden]) {
@@ -76,7 +75,7 @@
     />
   </head>
   <body>
-    <noscript>Please enable JavaScript to use NexusLink.</noscript>
+    <noscript>The scissors need JavaScript. Enable it to shorten a link.</noscript>
     <div id="startup" hidden>
       <svg width="164" height="64" viewBox="0 0 164 64" fill="none" aria-hidden="true">
         <path d="M74 32H161" stroke="#f4c542" stroke-width="3" stroke-dasharray="6 6" />
@@ -90,15 +89,23 @@
         </g>
         <circle cx="62" cy="32" r="5" fill="#f4c542" stroke="#172d4d" stroke-width="2" />
       </svg>
-      <p role="status">Getting things ready…</p>
+      <p role="status">Lining up the scissors…</p>
       <button type="button" hidden>Try again</button>
     </div>
     <script>
       (() => {
+        if (/^\/expired\/?$/.test(location.pathname)) {
+          document.querySelector('link[rel="canonical"]').remove();
+          document.querySelector('meta[property="og:url"]').remove();
+          const robots = document.createElement('meta');
+          robots.name = 'robots';
+          robots.content = 'noindex';
+          document.head.append(robots);
+        }
         const loader = document.getElementById('startup');
         const retry = loader.querySelector('button');
         const reveal = setTimeout(() => { loader.hidden = false; }, 400 - performance.now());
-        const slow = setTimeout(() => recover('Taking a little longer than expected…'), 10000 - performance.now());
+        const slow = setTimeout(() => recover('Still waiting on the paper. Try loading again.'), 10000 - performance.now());
         retry.onclick = () => location.reload();
 
         function recover(message) {
@@ -112,7 +119,7 @@
 
         function failed(event) {
           if (event.target === window || event.target.matches?.('script[type="module"]')) {
-            recover("Couldn't load NexusLink.");
+            recover('Paper jam! NexusLink couldn’t finish loading.');
           }
         }
 

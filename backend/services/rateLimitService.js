@@ -14,7 +14,7 @@ function getRateLimitSecret() {
 
     if (process.env.NODE_ENV === 'production' && !warnedMissingSecret) {
         warnedMissingSecret = true;
-        console.warn('RATE_LIMIT_SECRET is not set; using ephemeral per-instance secret.');
+        console.warn('⚠️ RATE_LIMIT_SECRET is not set; using ephemeral per-instance secret.');
     }
     return EPHEMERAL_DEV_SECRET;
 }
@@ -55,31 +55,23 @@ function getClientIp(req) {
     return req.socket?.remoteAddress || req.ip || 'unknown';
 }
 
-async function incrementBucket(key, expiresAt) {
+async function updateBucket(key, update) {
     for (let attempt = 0; attempt < 2; attempt += 1) {
         try {
-            const doc = await RateLimit.findOneAndUpdate(
+            return await RateLimit.findOneAndUpdate(
                 { key },
-                {
-                    $inc: { count: 1 },
-                    $setOnInsert: { expiresAt },
-                },
-                { upsert: true, returnDocument: 'after' }
+                update,
+                { upsert: true, returnDocument: 'after', updatePipeline: Array.isArray(update) }
             ).lean();
-            return doc ? doc.count : 1;
         } catch (error) {
-            if (error && error.code === 11000 && attempt === 0) {
-                continue;
-            }
-            throw error;
+            if (error?.code !== 11000 || attempt !== 0) throw error;
         }
     }
-    return 1;
 }
 
 /**
- * Distributed atomic rate limiter backed by MongoDB TTL collections.
- * Enforces both per-minute and per-day sliding-bucket limits.
+ * One atomic update per client and UTC day. Reset the minute counter in place;
+ * attempts blocked by the minute limit must not consume the daily allowance.
  */
 async function checkDistributedRateLimit(clientIp, { nowMs = Date.now() } = {}) {
     const { minuteMax, dayMax } = getRateLimitConfig();
@@ -87,11 +79,50 @@ async function checkDistributedRateLimit(clientIp, { nowMs = Date.now() } = {}) 
 
     const minuteBucket = Math.floor(nowMs / MINUTE_WINDOW_MS);
     const minuteResetMs = (minuteBucket + 1) * MINUTE_WINDOW_MS;
-    const minuteKey = `m:${clientHash}:${minuteBucket}`;
-    const minuteExpiresAt = new Date(minuteResetMs + MINUTE_WINDOW_MS); // 1 min grace buffer for TTL
+    const dayBucket = Math.floor(nowMs / DAY_WINDOW_MS);
+    const dayResetMs = (dayBucket + 1) * DAY_WINDOW_MS;
+    const dayKey = `d:${clientHash}:${dayBucket}`;
+    const expiresAt = new Date(dayResetMs + 60 * 60 * 1000);
 
-    const minuteCount = await incrementBucket(minuteKey, minuteExpiresAt);
-    if (minuteCount > minuteMax) {
+    const nextMinuteCount = {
+        $cond: [{ $eq: ['$minuteBucket', minuteBucket] }, { $add: ['$minuteCount', 1] }, 1],
+    };
+    // Leave legacy daily records and out-of-order requests untouched.
+    const canAdvance = {
+        $or: [
+            { $eq: [{ $type: '$count' }, 'missing'] },
+            { $and: [{ $isNumber: '$minuteBucket' }, { $lte: ['$minuteBucket', minuteBucket] }] },
+        ],
+    };
+    const next = {
+        key: '$key',
+        expiresAt,
+        minuteBucket,
+        minuteCount: nextMinuteCount,
+        count: {
+            $add: [
+                { $ifNull: ['$count', 0] },
+                { $cond: [{ $lte: [nextMinuteCount, minuteMax] }, 1, 0] },
+            ],
+        },
+    };
+    const bucket = await updateBucket(dayKey, [{ $replaceWith: { $cond: [canAdvance, next, '$$ROOT'] } }]);
+    let { minuteCount, count: dayCount } = bucket;
+
+    // Pre-upgrade clients keep their separate counters until their existing day ends.
+    if (bucket.minuteBucket == null) {
+        const minuteKey = `m:${clientHash}:${minuteBucket}`;
+        const minuteExpiry = new Date(minuteResetMs + MINUTE_WINDOW_MS);
+        const minute = await updateBucket(minuteKey, {
+            $inc: { count: 1 },
+            $setOnInsert: { expiresAt: minuteExpiry },
+        });
+        minuteCount = minute.count;
+        if (minuteCount <= minuteMax) {
+            dayCount = (await updateBucket(dayKey, { $inc: { count: 1 }, $setOnInsert: { expiresAt } })).count;
+        }
+    }
+    if (bucket.minuteBucket > minuteBucket || minuteCount > minuteMax) {
         return {
             allowed: false,
             retryAfterSeconds: Math.max(1, Math.ceil((minuteResetMs - nowMs) / 1000)),
@@ -99,12 +130,6 @@ async function checkDistributedRateLimit(clientIp, { nowMs = Date.now() } = {}) 
         };
     }
 
-    const dayBucket = Math.floor(nowMs / DAY_WINDOW_MS);
-    const dayResetMs = (dayBucket + 1) * DAY_WINDOW_MS;
-    const dayKey = `d:${clientHash}:${dayBucket}`;
-    const dayExpiresAt = new Date(dayResetMs + 60 * 60 * 1000); // 1 hr grace buffer for TTL
-
-    const dayCount = await incrementBucket(dayKey, dayExpiresAt);
     if (dayCount > dayMax) {
         return {
             allowed: false,

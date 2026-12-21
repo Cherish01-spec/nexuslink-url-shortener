@@ -1,8 +1,8 @@
 const crypto = require('crypto');
 const Url = require('../models/Url');
 
-const BASE62 = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
-const SHORT_CODE_LENGTH = 7;
+const BASE62 = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+const SHORT_CODE_LENGTH = 5;
 const MAX_GENERATION_ATTEMPTS = 5;
 const SHORT_CODE_REGEX = /^[a-zA-Z0-9_-]{4,16}$/;
 const LINK_TTL_MS = 24 * 60 * 60 * 1000; // Exactly 86,400,000 ms (24 hours)
@@ -22,11 +22,10 @@ const RESERVED_CODES = new Set([
     'index',
 ]);
 
-function generateShortCode(length = SHORT_CODE_LENGTH) {
-    const bytes = crypto.randomBytes(length);
+function generateShortCode() {
     let code = '';
-    for (let i = 0; i < length; i += 1) {
-        code += BASE62[bytes[i] % BASE62.length];
+    for (let i = 0; i < SHORT_CODE_LENGTH; i += 1) {
+        code += BASE62[crypto.randomInt(BASE62.length)];
     }
     return code;
 }
@@ -59,7 +58,7 @@ async function shortenUrl(originalUrl, { nowMs = Date.now() } = {}) {
             await url.save();
             return { shortCode, createdAt, expiresAt };
         } catch (error) {
-            if (error && error.code === 11000) {
+            if (error?.code === 11000 && error.keyPattern?.shortCode === 1) {
                 continue;
             }
             throw error;
@@ -73,11 +72,11 @@ async function shortenUrl(originalUrl, { nowMs = Date.now() } = {}) {
  * Strict expiration check independent of async MongoDB TTL cleanup:
  * requires shortCode match AND expiresAt strictly greater than current server time.
  */
-async function getActiveOriginalUrl(shortCode, { nowMs = Date.now() } = {}) {
+async function getActiveOriginalUrl(shortCode, { nowMs } = {}) {
     if (!isValidShortCode(shortCode)) {
         return null;
     }
-    const now = new Date(nowMs);
+    const now = new Date(nowMs ?? Date.now());
     const doc = await Url.findOne({
         shortCode,
         expiresAt: { $gt: now },
@@ -85,7 +84,8 @@ async function getActiveOriginalUrl(shortCode, { nowMs = Date.now() } = {}) {
         .select({ originalUrl: 1, expiresAt: 1, _id: 0 })
         .lean();
 
-    if (!doc || !doc.expiresAt || new Date(doc.expiresAt).getTime() <= nowMs) {
+    // A network round trip can cross the expiration boundary.
+    if (!doc || !(doc.expiresAt > (nowMs ?? Date.now()))) {
         return null;
     }
     return doc.originalUrl;

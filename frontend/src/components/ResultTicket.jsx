@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { LuCheck, LuClock3, LuCopy } from 'react-icons/lu';
+import PaperIcon from './PaperIcon.jsx';
 
 function formatTimeRemaining(diffMs) {
-  if (diffMs <= 0) return 'Expired';
+  if (diffMs <= 0) return 'Time’s up! Make a fresh link.';
 
   const totalMinutes = Math.floor(diffMs / 60_000);
   const hours = Math.floor(totalMinutes / 60);
@@ -10,7 +10,7 @@ function formatTimeRemaining(diffMs) {
 
   if (hours > 0) return `Expires in ${hours}h ${minutes}m`;
   if (minutes > 0) return `Expires in ${minutes}m`;
-  return 'Expires in less than 1m';
+  return 'Less than a minute left';
 }
 
 export default function ResultTicket({ shortUrl, expiresAt, copied, onCopy }) {
@@ -52,28 +52,27 @@ export default function ResultTicket({ shortUrl, expiresAt, copied, onCopy }) {
         type="button"
         className={`result-ticket${copied ? ' is-copied' : ''}`}
         onClick={onCopy}
-        aria-live="polite"
         aria-label={`Copy short link ${shortUrl}`}
       >
         <span className="result-ticket__inner">
-          <span className="result-ticket__label">Your short link:</span>
+          <span className="result-ticket__label">Snip! Your short link is ready.</span>
           <strong id="shortLinkOutput" className="result-ticket__url">
             {shortUrl}
           </strong>
           <span id="copyText" className="result-ticket__action">
             {copied ? (
               <>
-                <LuCheck className="icon-inline" aria-hidden="true" /> Copied!
+                <PaperIcon name="approval" /> Copied! Ready to paste.
               </>
             ) : (
               <>
-                <LuCopy className="icon-inline" aria-hidden="true" /> Click to copy
+                <PaperIcon name="copy" /> Click to copy
               </>
             )}
           </span>
           {expiryLabel && (
             <span className="result-ticket__expiry">
-              <LuClock3 className="icon-inline" aria-hidden="true" /> {expiryLabel}
+              <PaperIcon name="clock" /> {expiryLabel}
             </span>
           )}
         </span>

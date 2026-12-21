@@ -12,6 +12,8 @@ const rateLimitSchema = new mongoose.Schema(
             required: true,
             default: 0,
         },
+        minuteBucket: Number,
+        minuteCount: Number,
         expiresAt: {
             type: Date,
             required: true,

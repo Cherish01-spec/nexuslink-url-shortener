@@ -41,21 +41,21 @@ async function main() {
         });
     }
 
-    console.log(`Total legacy documents missing expiresAt: ${missingExpiry.length}`);
+    console.log(`🔍 Total legacy documents missing expiresAt: ${missingExpiry.length}`);
     console.log(`  - With reliable createdAt (eligible for createdAt + 24h): ${withCreatedAt}`);
-    console.log(`  - Missing reliable createdAt (requires manual review): ${missingCreatedAt}`);
+    console.log(`  ${missingCreatedAt ? '⚠️' : '-'} Missing reliable createdAt (requires manual review): ${missingCreatedAt}`);
 
     if (apply && ops.length > 0) {
         const result = await Url.bulkWrite(ops);
-        console.log(`Applied expiresAt to ${result.modifiedCount} document(s).`);
+        console.log(`✅ Applied expiresAt to ${result.modifiedCount} document(s).`);
     } else if (!apply) {
-        console.log('Dry run complete. Re-run with --apply to write expiresAt values.');
+        console.log('✅ Dry run complete. Re-run with --apply to write expiresAt values.');
     }
 }
 
 main()
     .catch((err) => {
-        console.error('Migration failed:', err.name || 'Error');
+        console.error('❌ Migration failed:', err.name || 'Error');
         process.exitCode = 1;
     })
     .finally(async () => {

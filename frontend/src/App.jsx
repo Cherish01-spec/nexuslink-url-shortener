@@ -1,5 +1,5 @@
-import { useState, useRef, useLayoutEffect } from 'react';
-import { LuClock3, LuCopy, LuHourglass, LuLockOpen, LuScissors, LuZap } from 'react-icons/lu';
+import { useState, useRef, useLayoutEffect, useCallback } from 'react';
+import PaperIcon from './components/PaperIcon.jsx';
 import PaperDefs from './components/PaperDefs.jsx';
 import PaperBackdrop from './components/PaperBackdrop.jsx';
 import PaperNav from './components/PaperNav.jsx';
@@ -18,10 +18,10 @@ const API_URL = `${API_BASE_URL}/api/shorten`;
 const REQUEST_TIMEOUT_MS = 12_000;
 
 const FEATURE_BADGES = [
-  { icon: LuLockOpen, label: 'No login required' },
-  { icon: LuZap, label: 'Instant results' },
-  { icon: LuClock3, label: 'Expires in 24 hours' },
-  { icon: LuCopy, label: 'Copy with one click' },
+  { icon: 'unlock', label: 'No login required' },
+  { icon: 'flash-on', label: 'Instant results' },
+  { icon: 'clock', label: 'Expires in 24 hours' },
+  { icon: 'copy', label: 'Copy with one click' },
 ];
 
 export default function App() {
@@ -32,12 +32,11 @@ export default function App() {
   const [expiresAt, setExpiresAt] = useState('');
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [toast, setToast] = useState({ visible: false, message: '' });
+  const [toast, setToast] = useState(null);
 
   const inputRef = useRef(null);
   const scissorsRef = useRef(null);
   const requestRef = useRef(null);
-  const toastTimerRef = useRef(null);
   const copyTimerRef = useRef(null);
 
   useLayoutEffect(() => {
@@ -53,23 +52,19 @@ export default function App() {
       document.documentElement.classList.remove('page-hidden');
       requestRef.current?.abort();
       requestRef.current = null;
-      clearTimeout(toastTimerRef.current);
       clearTimeout(copyTimerRef.current);
     };
   }, []);
 
-  const showToast = (message) => {
-    setToast({ visible: true, message });
-    clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = setTimeout(() => {
-      setToast((prev) => ({ ...prev, visible: false }));
-    }, 3500);
+  const closeToast = useCallback(() => {
+    setToast((current) => current?.visible ? { ...current, visible: false } : current);
+  }, []);
+
+  const showToast = (title, message, icon = 'medium-risk', kind = 'validation') => {
+    setToast({ title, message, icon, kind, visible: true });
   };
 
-  const closeToast = () => {
-    clearTimeout(toastTimerRef.current);
-    setToast((prev) => ({ ...prev, visible: false }));
-  };
+  const invalid = toast?.visible && toast.kind === 'validation';
 
   const focusShortener = () => {
     inputRef.current?.focus();
@@ -82,10 +77,12 @@ export default function App() {
     const urlInput = inputRef.current.value;
     const validation = validateUrl(urlInput);
     if (!validation.valid) {
-      showToast(validation.error);
+      showToast(validation.title, validation.error, validation.icon);
       return;
     }
 
+    closeToast();
+    clearTimeout(copyTimerRef.current);
     scissorsRef.current.classList.remove('shreds-finished');
     setLoading(true);
     setShortUrl('');
@@ -110,26 +107,30 @@ export default function App() {
         setExpiresAt(data.expiresAt || '');
         if (inputRef.current?.value === urlInput) inputRef.current.value = '';
       } else if (response.status === 429) {
-        showToast('Too many requests. Please wait a moment and try again.');
-      } else if (response.status === 503) {
-        showToast('Service is temporarily unavailable. Please try again soon.');
-      } else {
-        let errorMessage = 'Failed to shorten URL. Please try again.';
-        try {
-          const errData = await response.json();
-          if (errData?.error) errorMessage = errData.error;
-        } catch {
-          // Keep default user-friendly message when body is non-JSON
+        const seconds = Number(response.headers.get('Retry-After'));
+        const retryTime = seconds > 0 && seconds <= 86400
+          ? new Date(Date.now() + seconds * 1000).toLocaleTimeString()
+          : null;
+        const message = retryTime ? `Limit reached. Try again at ${retryTime}.` : 'Limit reached. Try again in a little while.';
+        showToast('Scissors on a break!', message, 'stopwatch', 'limit');
+      } else if (response.status === 400) {
+        const data = await response.json().catch(() => null);
+        if (data?.error === 'Cannot shorten an existing NexusLink short URL.') {
+          showToast('Short enough already!', 'This is a NexusLink. Paste the original address instead.', 'link');
+        } else {
+          showToast('That link needs a trim.', 'Check the address and paste it again.');
         }
-        showToast(errorMessage);
+      } else if (response.status === 413) {
+        showToast('Too much paper!', 'Paste just the link and try again.');
+      } else {
+        showToast('We hit a paper jam.', 'Your link couldn’t be shortened. Please try again shortly.', 'server', 'error');
       }
     } catch (error) {
       if (!requestRef.current) return;
       if (error?.name === 'AbortError') {
-        showToast('Request timed out. Please try again.');
+        showToast('That took too long.', 'Your address is still here. Try again in a moment.', 'hourglass', 'error');
       } else {
-        console.error('API Connection Error:', error);
-        showToast('Cannot connect to server. Is the backend running?');
+        showToast('Connection lost.', 'Check your internet connection and try again.', 'wifi-off', 'error');
       }
     } finally {
       clearTimeout(timeoutId);
@@ -142,6 +143,7 @@ export default function App() {
 
   const handleCopy = async () => {
     if (!shortUrl) return;
+    closeToast();
     try {
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(shortUrl);
@@ -153,15 +155,21 @@ export default function App() {
         helper.style.opacity = '0';
         document.body.appendChild(helper);
         helper.select();
-        const ok = document.execCommand('copy');
-        document.body.removeChild(helper);
-        if (!ok) throw new Error('Clipboard fallback failed');
+        try {
+          if (!document.execCommand('copy')) throw new Error('Clipboard fallback failed');
+        } finally {
+          helper.remove();
+        }
       }
       setCopied(true);
       clearTimeout(copyTimerRef.current);
-      copyTimerRef.current = setTimeout(() => setCopied(false), 2000);
+      copyTimerRef.current = setTimeout(() => setCopied(false), 2700);
     } catch {
-      showToast('Failed to copy to clipboard.');
+      clearTimeout(copyTimerRef.current);
+      setCopied(false);
+      const output = document.getElementById('shortLinkOutput');
+      if (output) window.getSelection()?.selectAllChildren(output);
+      showToast('The clipboard slipped!', 'Select the short link and copy it manually.', 'copy', 'error');
     }
   };
 
@@ -319,6 +327,9 @@ export default function App() {
                 </label>
                 <input
                   ref={inputRef}
+                  aria-invalid={invalid || undefined}
+                  aria-describedby={invalid ? 'alertMessage' : undefined}
+                  onInput={invalid ? closeToast : undefined}
                   type="url"
                   inputMode="url"
                   autoComplete="url"
@@ -334,20 +345,20 @@ export default function App() {
                 >
                   {loading ? (
                     <>
-                      <LuHourglass className="icon-inline" aria-hidden="true" /> Shortening...
+                      <PaperIcon name="hourglass" /> Snipping…
                     </>
                   ) : (
                     <>
-                      <LuScissors className="icon-inline" aria-hidden="true" /> Shorten
+                      <PaperIcon name="cut" /> Shorten
                     </>
                   )}
                 </PaperButton>
               </div>
 
               <div className="paper-badges" role="group" aria-label="Key benefits">
-                {FEATURE_BADGES.map(({ icon: Icon, label }) => (
+                {FEATURE_BADGES.map(({ icon, label }) => (
                   <span key={label} className="paper-badge">
-                    <Icon className="icon-inline" aria-hidden="true" />
+                    <PaperIcon name={icon} />
                     <span>{label}</span>
                   </span>
                 ))}
@@ -368,7 +379,9 @@ export default function App() {
         <PortfolioPaperPeel />
       </main>
 
-      <PaperToast visible={toast.visible} message={toast.message} onClose={closeToast} />
+      <span role="status" className="sr-only">{shortUrl && 'Your short link is ready to copy.'}</span>
+      <span role="status" className="sr-only">{copied && 'Copied! Ready to paste.'}</span>
+      <PaperToast notice={toast} onClose={closeToast} />
     </div>
   );
 }

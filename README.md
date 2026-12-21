@@ -1,217 +1,429 @@
-# NexusLink — Open-Source 24-Hour URL Shortener
+<h1 align="center">NexusLink</h1>
+<p align="center">
+  <strong>Short links. Short lives.</strong><br>
+  Turn a long URL into a link you can share for 24 hours.<br>
+  No account, just a pair of scissors and a paper ticket.
+</p>
 
-A public, open-source, no-login URL shortener with a handcrafted paper-cutout UI, deployed as a **single Vercel project** backed by **MongoDB Atlas** with automatic **24-hour TTL expiration** and **zero analytics**.
+<p align="center">
+  <a href="https://github.com/Cherish01-spec/nexuslink-url-shortener/actions/workflows/ci.yml"><img alt="CI on main" src="https://img.shields.io/github/actions/workflow/status/Cherish01-spec/nexuslink-url-shortener/ci.yml?branch=main&amp;style=flat-square&amp;label=CI"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-F7C344?style=flat-square"></a>
+  <a href="#getting-started"><img alt="Node.js 20.19.0 or newer" src="https://img.shields.io/badge/Node.js-%3E%3D20.19.0-102C4C?style=flat-square"></a>
+</p>
 
-- **Author:** Cherish Kumar Satpathy ([cherishkumarsatpathy.me](https://www.cherishkumarsatpathy.me/))
-- **License:** [MIT](LICENSE)
+<p align="center">
+  <a href="https://nexuslink-url-shortener.vercel.app/"><strong>Live&nbsp;demo</strong></a> &nbsp;·&nbsp;
+  <a href="#features">Features</a> &nbsp;·&nbsp;
+  <a href="#getting-started">Quick&nbsp;start</a> &nbsp;·&nbsp;
+  <a href="#api-reference">API&nbsp;reference</a> &nbsp;·&nbsp;
+  <a href="https://github.com/Cherish01-spec/nexuslink-url-shortener/issues/new?title=Bug%3A%20">Report&nbsp;bug</a> &nbsp;·&nbsp;
+  <a href="https://github.com/Cherish01-spec/nexuslink-url-shortener/issues/new?title=Feature%3A%20">Request&nbsp;feature</a>
+</p>
+
+<p align="center">
+  <a href="https://nexuslink-url-shortener.vercel.app/">
+    <img src="./docs/assets/nexuslink-desktop.webp" width="100%" alt="NexusLink desktop homepage with red scissors, a taped URL form and a folded paper portfolio link on cobalt paper">
+  </a>
+</p>
+
+## Overview
+
+A workshop agenda or a public event handout often needs a short address for just one day. NexusLink gives each submission its own five-character code. Visitors can follow the link immediately, and the redirect stops working 24 hours later.
+
+You can [try the public site](https://nexuslink-url-shortener.vercel.app/) without creating an account. The service keeps a record for each link, so it needs no user profile. For your own instance, run the React interface and Express API locally with MongoDB or [deploy them together on Vercel](#deployment).
+
+> **Share public destinations only.** Anyone who knows a working short link can open it. Keep private invitations, passwords and sign-in tokens out of your URLs.
+
+**Explore**　 [Overview](#overview) · [Features](#features) · [Tech stack](#tech-stack) · [How it works](#how-it-works) · [Architecture](#architecture) · [Link lifecycle](#link-lifecycle)<br>
+**Build**　 [Getting started](#getting-started) · [Environment variables](#environment-variables) · [API reference](#api-reference) · [Project structure](#project-structure)<br>
+**Run**　 [Performance](#performance) · [Security and privacy](#security-and-privacy) · [Deployment](#deployment) · [Contributing](#contributing) · [License](#license) · [Author](#author)
 
 ## Features
 
-- Shorten long `http://` / `https://` URLs into 7-character Base62 links (`62^7 ≈ 3.52T` combinations)
-- **Automatic 24-hour expiration** (`expiresAt = createdAt + 86,400,000 ms`) via native MongoDB TTL indexes **and** strict `expiresAt > now` enforcement on every redirect
-- Friendly scrapbook-styled expired/404 page: **"Snip! This link is gone."**
-- **Distributed MongoDB rate limiting** across serverless instances (`10/min` & `100/day` default, HMAC-SHA256 pseudonymous client hash, auto-expiring TTL buckets)
-- Strict URL parser validation (rejects non-HTTP(S), embedded credentials, control chars, > 2048 chars, and recursive NexusLink links)
-- Zero login, zero cookies, zero click analytics, zero background cron jobs
-- One-click clipboard copy (with legacy fallback) and live expiration countdown returned from the backend
-- Handcrafted paper-cutout UI with seamless paper textures, animated layers/scissors, handwritten signature, interactive paper-peel portfolio link, and `prefers-reduced-motion` support
+| On the page | Behind the paper |
+| --- | --- |
+| Paste a long address and press **Shorten** or Enter. | The server checks the URL and creates a random, case-sensitive code. |
+| Tap the ticket to copy the complete link. | Each submission creates a new link, even for a destination you shared before. |
+| Check the countdown on the ticket. | Each visit checks the deadline. MongoDB cleans up expired records automatically. |
+| Get a small paper note when a link needs fixing or a limit is reached. | Shared minute and day limits apply across server instances. |
+| Use the responsive form with a keyboard or touchscreen. | The artwork respects reduced motion and pauses when the tab is hidden. |
+| Inspect, adapt and self-host the open-source code. | The API and static frontend can share one domain. |
 
-## Architecture
+## Tech stack
 
-Single Vercel project + single domain serving both the React frontend and the Express serverless function:
+### Browser
+
+<table>
+  <tr>
+    <td align="center" width="110"><img src="https://skillicons.dev/icons?i=react" alt="React" width="42" height="42"><br><strong>React</strong></td>
+    <td align="center" width="110"><img src="https://skillicons.dev/icons?i=js" alt="JavaScript" width="42" height="42"><br><strong>JavaScript</strong></td>
+    <td align="center" width="110"><img src="https://skillicons.dev/icons?i=vite" alt="Vite" width="42" height="42"><br><strong>Vite</strong></td>
+  </tr>
+  <tr>
+    <td align="center" width="110"><img src="https://skillicons.dev/icons?i=html" alt="HTML5" width="42" height="42"><br><strong>HTML5</strong></td>
+    <td align="center" width="110"><img src="https://skillicons.dev/icons?i=css" alt="CSS3" width="42" height="42"><br><strong>CSS3</strong></td>
+    <td align="center" width="110"><img src="https://skillicons.dev/icons?i=svg" alt="SVG" width="42" height="42"><br><strong>SVG</strong></td>
+  </tr>
+</table>
+
+React 19.3.1 runs the form and ticket. Vite 6.4.6 builds the JavaScript, HTML and CSS, and inline SVG draws the scissors, torn edges and signature.
+
+### API
+
+<table>
+  <tr>
+    <td align="center" width="110"><img src="https://skillicons.dev/icons?i=nodejs" alt="Node.js" width="42" height="42"><br><strong>Node.js</strong></td>
+    <td align="center" width="110"><img src="https://skillicons.dev/icons?i=express" alt="Express.js" width="42" height="42"><br><strong>Express.js</strong></td>
+    <td align="center" width="110"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.17.0/icons/mongoose/mongoose-original.svg" alt="Mongoose" width="42" height="42"><br><strong>Mongoose</strong></td>
+  </tr>
+</table>
+
+Node.js supplies secure randomness. Express 4.22.3 handles requests and redirects. Mongoose 9.13.6 models links and rate limits for MongoDB.
+
+### Storage
+
+<table>
+  <tr>
+    <td align="center" width="110"><img src="https://skillicons.dev/icons?i=mongodb" alt="MongoDB" width="42" height="42"><br><strong>MongoDB</strong></td>
+    <td align="center" width="110"><img src="https://skillicons.dev/icons?i=mongodb" alt="MongoDB Atlas" width="42" height="42"><br><strong>MongoDB Atlas</strong></td>
+  </tr>
+</table>
+
+MongoDB provides unique indexes, atomic updates and TTL cleanup. Atlas hosts the database for the public deployment.
+
+### Development and deployment
+
+<table>
+  <tr>
+    <td align="center" width="110"><img src="https://skillicons.dev/icons?i=git" alt="Git" width="42" height="42"><br><strong>Git</strong></td>
+    <td align="center" width="110"><img src="https://skillicons.dev/icons?i=github" alt="GitHub" width="42" height="42"><br><strong>GitHub</strong></td>
+    <td align="center" width="110"><img src="https://skillicons.dev/icons?i=githubactions" alt="GitHub Actions" width="42" height="42"><br><strong>GitHub Actions</strong></td>
+  </tr>
+  <tr>
+    <td align="center" width="110"><img src="https://skillicons.dev/icons?i=npm" alt="npm" width="42" height="42"><br><strong>npm</strong></td>
+    <td align="center" width="110"><img src="https://skillicons.dev/icons?i=docker" alt="Docker" width="42" height="42"><br><strong>Docker</strong></td>
+    <td align="center" width="110"><img src="https://skillicons.dev/icons?i=vercel" alt="Vercel" width="42" height="42"><br><strong>Vercel</strong></td>
+  </tr>
+</table>
+
+Git and GitHub track changes. GitHub Actions runs npm tests and builds. Vercel hosts the site, and the [Dockerfile](backend/Dockerfile) supports running the API separately.
+
+Versions reflect the [frontend](frontend/package-lock.json) and [backend](backend/package-lock.json) lockfiles.
+
+## How it works
+
+1. Paste a long address and select **Shorten**.
+2. The API validates the destination and checks the client’s rate limits.
+3. Node.js draws a five-character code from 62 letters and digits.
+4. MongoDB saves the destination and deadline. A duplicate code triggers a bounded retry.
+5. The browser displays a ticket with the short link and time remaining.
+6. Each visit to an active code redirects to the original address.
+7. At 24 hours, the API stops redirecting.
+8. MongoDB removes the expired document in a background sweep.
 
 ```mermaid
 flowchart LR
-  User["Visitor / Browser"] --> Edge["Vercel Edge Routing (vercel.json)"]
-  Edge -->|"GET /, /expired, /assets/*"| SPA["React + Vite Frontend (frontend/dist)"]
-  Edge -->|"POST /api/shorten, GET /api/health"| API["Express Serverless Function (api/index.js)"]
-  Edge -->|"GET /:shortCode"| API
-  API --> Validate["URL & Short-Code Validator"]
-  API --> RateLimit["MongoDB Rate Limiter (HMAC-SHA256, TTL)"]
-  API --> Atlas[("MongoDB Atlas (urls & ratelimits, TTL 0)")]
-  API -->|"302 + no-store"| Dest["Original External URL"]
-  API -->|"404 (expired/missing)"| Gone["Scrapbook Expired Page"]
+  Paste["Paste URL"] --> Check["Validate and limit"]
+  Check --> Store["Issue and save code"]
+  Store --> Share["Copy ticket"]
+  Share --> Open{"Still active?"}
+  Open -->|Yes| Go["302 redirect"]
+  Open -->|No| Gone["404 page"]
 ```
 
-## Technology Stack
+## Architecture
 
-- **Frontend:** React 19, Vite 6, `react-icons` (`react-icons/fc`), CSS Custom Properties, SVG
-- **Backend:** Node.js `>=20.19.0`, Express 4, Mongoose 9 (`mongodb ~7.9`), `cors`, `dotenv`
-- **Database:** MongoDB Atlas (native TTL indexes on `urls.expiresAt` and `ratelimits.expiresAt`)
-- **Hosting:** Vercel (single project: static frontend + `api/index.js` serverless function)
-- **Container (optional):** Docker (`node:22-alpine`, non-root `USER node`)
+[One Vercel project](vercel.json) serves the static Vite build and routes API requests and short codes to [Express](api/index.js) on the same domain. The [Vite proxy](frontend/vite.config.js) is only used during local development.
 
-## Project Structure
+```mermaid
+flowchart TD
+  V["Visitor"]
+  subgraph Hosting["Vercel"]
+    UI["React frontend built by Vite"]
+    API["Express API"]
+    Validate["Validate URL"]
+    Limit["Enforce rate limits"]
+    Code["Generate short code"]
+    UI -->|Submit| API
+    API --> Validate --> Limit --> Code
+  end
+  V --> UI
+  V -->|Open a short link| API
+  subgraph Atlas["MongoDB Atlas"]
+    Counters[("Rate limits")]
+    Links[("Links")]
+    TTL["TTL cleanup"]
+    Counters -.-> TTL
+    Links -.-> TTL
+  end
+  Limit --> Counters
+  Code --> Links
+  API -->|Read active code| Links
+```
+
+## Link lifecycle
+
+An example for a one-day workshop, using the public hostname and an illustrative code.
+
+| Event | What happens |
+| --- | --- |
+| Original destination | `https://example.com/events/workshop?day=1` |
+| Created on 21 Dec at 10:00 UTC | `https://nexuslink-url-shortener.vercel.app/aB3x9` |
+| Before 22 Dec at 10:00 UTC | The browser receives **302 Found** with the original destination. |
+| From 22 Dec at 10:00 UTC | The API returns **404**. [Preview the expired page](https://nexuslink-url-shortener.vercel.app/expired). |
+
+Opening or copying a link never extends it. The server checks `expiresAt > now` during the lookup and checks the deadline again before returning the destination. A missing code gets the same 404 page.
+
+MongoDB [TTL indexes](https://www.mongodb.com/docs/manual/core/index-ttl/) use `expireAfterSeconds: 0`. Cleanup is asynchronous, so a document may still exist after its redirect has stopped working.
+
+## Getting started
+
+Install Git, npm and a supported Node.js LTS release meeting the [minimum of 20.19.0](backend/package.json). Start a compatible local MongoDB server or create an Atlas development database with your own credentials.
+
+**1. Clone the repository**
+
+```sh
+git clone https://github.com/Cherish01-spec/nexuslink-url-shortener.git
+cd nexuslink-url-shortener
+```
+
+**2. Install the frontend dependencies**
+
+```sh
+npm --prefix frontend ci
+```
+
+**3. Install the backend dependencies**
+
+```sh
+npm --prefix backend ci
+```
+
+**4. Configure your development environment**
+
+On a fresh clone, copy the example file. In PowerShell, use `Copy-Item backend/.env.example backend/.env`.
+
+```sh
+cp backend/.env.example backend/.env
+```
+
+In `backend/.env`, set your own `MONGODB_URI` and use `BASE_URL=http://localhost:5500` to open generated links through Vite. Replace the example `RATE_LIMIT_SECRET` with a unique value. Leave `VITE_API_URL` blank.
+
+```sh
+node -p "require('node:crypto').randomBytes(32).toString('hex')"
+```
+
+**5. Prepare and verify the database indexes**
+
+```sh
+npm --prefix backend run ensure-indexes
+npm --prefix backend run db:check
+```
+
+Check for a unique index and a TTL index on each of the two collections.
+
+**6. Start the API**
+
+```sh
+npm --prefix backend run dev
+```
+
+**7. Start Vite** in a second terminal from the repository root.
+
+```sh
+npm --prefix frontend run dev
+```
+
+**8. Open [localhost:5500](http://localhost:5500)** and shorten a public address. Vite forwards API and short-link requests to port 8080. Check [API health](http://localhost:8080/api/health) if the form cannot connect.
+
+<details>
+<summary>Run the tests and build the frontend</summary>
+
+```sh
+npm --prefix backend test
+npm --prefix frontend run build
+```
+
+The Node.js tests run without database credentials. Vite writes the static site to `frontend/dist`. A working shortener also needs the API.
+
+</details>
+
+## Environment variables
+
+Use [backend/.env.example](backend/.env.example) for local development. Hosting environment variables take precedence. Keep database settings and the rate-limit secret on the server. Never commit a populated `.env`.
+
+| Name | Where and when | Safe example | Purpose |
+| --- | --- | --- | --- |
+| `MONGODB_URI` | Server, required | `mongodb://127.0.0.1:27017/nexuslink` | Local connection or your own Atlas URI |
+| `MONGODB_DB_NAME` | Server, optional | `nexuslink` | Selects the database independently of the URI path |
+| `MONGODB_MAX_POOL_SIZE` | Server, optional | `5` | Maximum pool size per MongoDB server per instance |
+| `BASE_URL` | Server, set in production | `https://go.example` | Public origin used in generated links |
+| `RATE_LIMIT_SECRET` | Server, required for consistent limits | `<your-random-secret>` | Stable HMAC key shared by all instances in one environment |
+| `RATE_LIMIT_MINUTE_MAX` | Server, optional | `10` | Maximum submissions per client per UTC minute |
+| `RATE_LIMIT_DAY_MAX` | Server, optional | `100` | Maximum per client per UTC day |
+| `CORS_ORIGIN` | Server, optional | `https://go.example` | Comma-separated allowed origins. Blank permits all origins. |
+| `PORT` | Standalone server, optional | `8080` | Local listening port |
+| `NODE_ENV` | Server, environment-specific | `development` | Production disables the request-host fallback |
+| `VITE_API_URL` | Browser build, optional | Leave blank | Set only for a separate API origin, as in [frontend/.env.example](frontend/.env.example) |
+
+Without `BASE_URL`, the server tries `VERCEL_PROJECT_PRODUCTION_URL` then `VERCEL_URL`. Set the origin explicitly for each deployment environment so preview links stay on preview. Without a shared secret, the limiter falls back to an instance-local random key.
+
+## API reference
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| POST | `/api/shorten` | Create a fresh 24-hour link |
+| GET | `/:shortCode` | Follow a public link or get the expired page |
+| GET | `/api/health` | Check the database connection |
+
+The examples use the local API and assume `BASE_URL=http://localhost:5500`. Replace the origin with your deployment for HTTPS. The curl commands use Bash. A PowerShell example follows the first request.
+
+### POST /api/shorten
+
+Send the required string field `originalUrl` in a JSON body. The server trims whitespace, adds HTTPS to a bare domain and accepts at most 2,048 characters. It rejects embedded credentials, control characters and short links on its own configured host.
+
+```sh
+curl -i http://localhost:8080/api/shorten -H "Content-Type: application/json" --data '{"originalUrl":"https://example.com/events/workshop?day=1"}'
+```
+
+A successful request returns **200 OK** with a UTC deadline.
+
+```json
+{
+  "shortCode": "aB3x9",
+  "shortUrl": "http://localhost:5500/aB3x9",
+  "expiresAt": "2026-12-22T10:00:00.000Z"
+}
+```
+
+| Status | Meaning |
+| --- | --- |
+| 400 | Malformed JSON or invalid URL. Example response `{"error":"Only HTTP and HTTPS URLs are allowed."}` |
+| 413 | JSON body exceeds 16 KiB |
+| 429 | Minute or daily limit reached. Wait the number of seconds in `Retry-After`. |
+| 500 | Invalid server configuration or the write could not complete |
+| 503 | Database connection unavailable |
+
+<details>
+<summary>Send the same request with PowerShell</summary>
+
+```powershell
+$body = @{ originalUrl = 'https://example.com/events/workshop?day=1' } | ConvertTo-Json
+Invoke-RestMethod -Method Post -Uri http://localhost:8080/api/shorten -ContentType 'application/json' -Body $body
+```
+
+</details>
+
+### GET /:shortCode
+
+Use the exact, case-sensitive code from your response. No request body is needed. New codes are five letters or digits. Existing codes of 4–16 letters, digits, underscores or hyphens remain routable, excluding reserved names.
+
+```sh
+curl -i http://localhost:8080/aB3x9
+```
+
+```http
+HTTP/1.1 302 Found
+Location: https://example.com/events/workshop?day=1
+Cache-Control: no-store
+```
+
+Missing, expired or unsafe records return **404** with an HTML page. A database connection failure returns **503** and an unexpected lookup failure returns **500**.
+
+### GET /api/health
+
+Check whether the API can connect to MongoDB. No request body is needed.
+
+```sh
+curl -i http://localhost:8080/api/health
+```
+
+| Status | JSON response |
+| --- | --- |
+| 200 | `{"status":"ok","database":"connected"}` |
+| 503 | `{"status":"degraded","database":"disconnected"}` |
+
+## Performance
+
+- **Browser** — Ordinary typing stays outside React state. The four corners stay still, the signature draws once, and the ticket uses the creation response directly.
+- **Creation** — Warm requests reuse a connection pool. A single atomic update handles both limits for new client buckets, followed by an insert. Pre-upgrade buckets keep their separate counters until the UTC day ends.
+- **Redirects** — A single indexed, lean lookup returns the destination and expiration. No click record is written. Index preparation runs at deployment or local startup.
+
+## Security and privacy
+
+- [Node.js `crypto.randomInt`](https://nodejs.org/api/crypto.html#cryptorandomintmin-max-callback) selects each Base62 character without modulo bias. A unique index enforces uniqueness. The service skips reserved names and retries code collisions within five attempts.
+- Five characters give **916,132,832** possible strings before exclusions, 3,844 times fewer than seven characters. Shorter codes are easier to guess. Codes can be reused after cleanup, so never use a short link as an access credential.
+- The API rechecks the destination before redirecting and sends no-store headers to browsers and CDNs. The interface shows recovery steps without exposing internal errors.
+- Link documents contain the URL, code and timestamps. The limiter stores an HMAC-derived client key, daily count and most recent minute bucket with its count. The bucket resets on the next active minute. The daily record is eligible for cleanup one hour after UTC midnight. These collections contain no raw IP addresses or click histories.
+- Icons8 and Google Fonts receive browser requests for graphics and type. Icon requests omit the referrer. Hosting and database providers may retain logs and backups on independent schedules. Use [SECURITY.md](SECURITY.md) for private vulnerability and abuse reports.
+
+## Deployment
+
+1. Create a MongoDB Atlas cluster and a database user scoped to the application database. Configure network access for the deployment and grant the permissions needed to create and verify indexes. Use separate databases and credentials for preview and production.
+2. Import [the repository](https://github.com/Cherish01-spec/nexuslink-url-shortener) into Vercel. Keep **Root Directory** at the repository root. Use the commands in [vercel.json](vercel.json) and a supported Node.js LTS version.
+3. Set `MONGODB_URI`, `MONGODB_DB_NAME`, `RATE_LIMIT_SECRET` and the HTTPS `BASE_URL` for the appropriate environment. Keep `VITE_API_URL` blank for a single domain. The build needs database access for index preparation.
+4. Check [function placement](https://vercel.com/docs/functions/configuring-functions/region). This repository selects Mumbai (`bom1`). Change `regions` if your database is elsewhere.
+5. Deploy to preview first. Confirm all four indexes in the build logs. Test health, create a public test link, inspect its 302 and `no-store` headers, then check a missing code and `/expired`. Repeat the checks after production deployment.
+
+<details>
+<summary>What Vercel runs</summary>
+
+| Setting | Value |
+| --- | --- |
+| Install | `npm --prefix backend ci --omit=dev && npm --prefix frontend ci --include=dev` |
+| Build | `npm --prefix backend run ensure-indexes && npm --prefix frontend run build` |
+| Static output | `frontend/dist` |
+| Node.js function | `api/index.js` |
+
+For a shorter hostname, add an available alias in **Settings → Domains**, verify it, set `BASE_URL` to its HTTPS origin and redeploy. Keep the previous hostname serving existing links for at least 24 hours after the last link issued on it.
+
+</details>
+
+## Project structure
 
 ```text
-nexuslink/
-├── api/index.js                    # Vercel Serverless Function entrypoint
-├── vercel.json                     # Single-project routing & build config
+nexuslink-url-shortener/
+├── frontend/              React application, artwork and Vite proxy
 ├── backend/
-│   ├── config/env.js               # cwd-independent dotenv loader & URI classifier
-│   ├── db/connect.js               # Serverless-cached Mongoose pool + index ensure
-│   ├── models/
-│   │   ├── Url.js                  # originalUrl, shortCode (unique), createdAt, expiresAt (TTL)
-│   │   └── RateLimit.js            # key (unique), count, expiresAt (TTL)
-│   ├── services/
-│   │   ├── urlService.js           # 24h TTL creation, Base62 codes, strict expiry lookup
-│   │   └── rateLimitService.js     # Atomic distributed MongoDB limiter (HMAC hashed ID)
-│   ├── utils/
-│   │   ├── validateUrl.js          # Strict URL parser & safety checks
-│   │   └── expiredPage.js          # Scrapbook HTML 404 page for expired/:shortCode
-│   ├── scripts/
-│   │   ├── checkDatabase.js        # Read-only redacted DB & TTL diagnostic
-│   │   ├── ensureIndexes.js        # Explicit Atlas unique + TTL index verifier
-│   │   └── migrateExpiresAt.js     # Safe dry-run migration for legacy records
-│   ├── test/urlShortener.test.js   # Built-in node:test suite (20 tests)
-│   ├── app.js                      # Shared Express app (Vercel & local)
-│   ├── server.js                   # Local dev HTTP server
-│   ├── Dockerfile
-│   ├── .dockerignore
-│   ├── .env.example
-│   └── package.json
-├── frontend/
-│   ├── public/robots.txt
-│   ├── src/
-│   │   ├── assets/textures/        # Local seamless paper textures
-│   │   ├── components/             # Papercraft UI, Signature, PaperPeel, ExpiredLinkPage
-│   │   ├── styles/                 # Design tokens & papercraft CSS
-│   │   ├── utils/validateUrl.js    # Client-side validation helper
-│   │   ├── App.jsx
-│   │   └── main.jsx
-│   ├── vite.config.js              # Local /api + 7-char Base62 proxy to :8080
-│   ├── .env.example
-│   └── package.json
-├── .github/
-│   ├── workflows/ci.yml
-│   └── dependabot.yml
+│   ├── app.js             Shared Express application
+│   ├── server.js          Standalone server
+│   ├── config/            Environment loading
+│   ├── db/                Connection pool
+│   ├── models/            Link and rate-limit schemas
+│   ├── services/          Codes, expiry and counters
+│   ├── utils/             Validation and HTML 404 page
+│   ├── scripts/           Database checks, indexes and expiry migration
+│   └── test/              Node.js tests
+├── api/index.js           Vercel function entry point
+├── docs/assets/           Desktop preview
+├── .github/               CI workflow and Dependabot
+├── vercel.json            Routing, region and build settings
 ├── CONTRIBUTING.md
 ├── SECURITY.md
 ├── LICENSE
-└── .gitignore
+└── README.md
 ```
 
-## API Documentation
+## Contributing
 
-### `POST /api/shorten`
-Request:
-```json
-{ "originalUrl": "https://example.com/some/long/path" }
-```
-Response (`200 OK`):
-```json
-{
-  "shortCode": "Kx7aP2m",
-  "shortUrl": "https://your-project.vercel.app/Kx7aP2m",
-  "expiresAt": "2026-12-20T10:00:00.000Z"
-}
-```
-- **Duplicate policy:** Every request creates a fresh independent short code with its own 24-hour `expiresAt`. It never mutates or extends any existing link.
-- Error responses: `400` invalid URL/JSON, `413` payload > `16kb`, `429` rate limit exceeded (`Retry-After` header), `503` database unavailable.
+[Report a bug or suggest a feature](https://github.com/Cherish01-spec/nexuslink-url-shortener/issues). To contribute code, fork the repository, create a branch and run the tests and production build. Check the layout on a small screen and with reduced motion before opening a pull request. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-### `GET /:shortCode`
-- Active (`expiresAt > now`): `302` redirect with `Cache-Control: no-store`, `CDN-Cache-Control: no-store`, and `Vercel-CDN-Cache-Control: no-store`.
-- Expired / nonexistent / reserved: `404` friendly scrapbook HTML page (`Snip! This link is gone.`).
-
-### `GET /api/health`
-Returns `{ "status": "ok", "database": "connected" }` (`200`) or `503` when MongoDB is unavailable.
-
-## Local Installation & Setup
-
-### Prerequisites
-- Node.js `>=20.19.0`
-- Local MongoDB or your own MongoDB Atlas cluster
-
-```bash
-# 1. Backend (http://localhost:8080)
-cd backend
-npm install
-cp .env.example .env      # PowerShell: Copy-Item .env.example .env
-# Edit backend/.env with your MONGODB_URI and RATE_LIMIT_SECRET
-npm run db:check          # Read-only DB & index check
-npm run dev
-
-# 2. Frontend (http://localhost:5500 — proxies /api and short codes to :8080)
-cd frontend
-npm install
-npm run dev
-```
-
-### Environment Variables
-
-**Backend (`backend/.env` locally, Vercel Production settings when deployed):**
-
-| Variable | Required | Default | Notes |
-| :--- | :---: | :--- | :--- |
-| `MONGODB_URI` | Yes | — | Never prefix with `VITE_` or commit to Git |
-| `MONGODB_DB_NAME` | No | `nexuslink` | Target MongoDB database |
-| `MONGODB_MAX_POOL_SIZE` | No | `5` | Serverless pool limit |
-| `BASE_URL` | Prod | — | Public backend/site origin (no trailing slash) |
-| `RATE_LIMIT_SECRET` | Prod | Ephemeral (dev) | Long random secret for HMAC-SHA256 IP hashing |
-| `RATE_LIMIT_MINUTE_MAX` | No | `10` | Links created per minute per client |
-| `RATE_LIMIT_DAY_MAX` | No | `100` | Links created per day per client |
-| `CORS_ORIGIN` | No | `*` (dev) | Comma-separated origins; blank for same-origin Vercel |
-
-**Frontend (`frontend/.env.example`):**
-- `VITE_API_URL` *(leave blank for same-origin Vercel and Vite dev proxy)*
-
-## MongoDB Atlas Setup
-
-1. Create a free M0 cluster in MongoDB Atlas.
-2. Under **Database Access**, create a dedicated least-privilege user with `readWrite` on database `nexuslink` only.
-3. Under **Network Access**, restrict egress as tightly as your host supports (standard Vercel Functions use dynamic IPs, so without Static IPs/PrivateLink allow `0.0.0.0/0` paired with a strong password and least-privilege role).
-4. Use a **separate database/user** for Preview vs. Production deployments.
-5. Run `npm run ensure-indexes` from `backend/` once to create and verify all unique and TTL indexes.
-
-## Vercel Deployment
-
-1. Import this GitHub repository into Vercel with **Root Directory** set to `.` (repository root).
-2. `vercel.json` automatically configures:
-   - Install Command: `npm --prefix backend ci && npm --prefix frontend ci`
-   - Build Command: `npm --prefix frontend run build`
-   - Output Directory: `frontend/dist`
-   - Serverless Function: `api/index.js` (runtime backend files only; `.env`, tests, scripts, and Docker files excluded)
-3. Configure the required **Production** environment variables listed above in Vercel.
-4. Deploy and verify `/`, `/api/health`, `POST /api/shorten`, `GET /:shortCode` (`302` + `no-store`), unknown code (`404`), and `/expired`.
-
-## Testing & Diagnostics
-
-```bash
-cd backend
-npm test                  # 20 unit & boundary tests (node:test)
-npm run db:check          # Read-only redacted DB & TTL index diagnostic
-npm run ensure-indexes    # Create & verify unique + TTL indexes
-
-cd frontend
-npm run build             # Production Vite build
-```
-
-## Automatic 24-Hour Expiration
-
-Every short link stores `createdAt` and `expiresAt = createdAt + 86,400,000 ms` from a single server-side UTC timestamp:
-- **Immediate enforcement:** Every `GET /:shortCode` requires `expiresAt > now` in MongoDB and in application code, returning `404` immediately at expiration even before physical cleanup.
-- **Native cleanup:** MongoDB's TTL index (`{ expiresAt: 1 }, { expireAfterSeconds: 0 }`) automatically sweeps expired documents in the background (~every 60s).
-- **No extension:** Visiting, refreshing, copying, or duplicating a link never extends an existing short link's expiration.
-
-## Privacy & Data Retention Limitations
-
-- `urls` stores only `originalUrl`, `shortCode`, `createdAt`, and `expiresAt`.
-- `ratelimits` stores only an HMAC-SHA256 client key hash, `count`, and `expiresAt` (auto-expiring via TTL).
-- **No raw visitor IPs, user agents, cookies, referrers, or click analytics are stored.**
-- Hosting/database provider infrastructure logs and backups follow the provider's own retention policies and may persist beyond 24 hours.
-- Short links are public and unauthenticated; do not shorten URLs containing private secrets in query parameters.
-
-## Contributing & Security Reporting
-
-- **Contributing:** See [CONTRIBUTING.md](CONTRIBUTING.md).
-- **Security & Abuse Reporting:** See [SECURITY.md](SECURITY.md) (no public admin endpoints exist; confirmed abusive links are removed directly in Atlas by the maintainer).
+Please send security issues and abuse reports through the private channel in [SECURITY.md](SECURITY.md).
 
 ## License
 
-Released under the [MIT License](LICENSE) — Copyright (c) 2026 **Cherish Kumar Satpathy**.
+NexusLink is released under the [MIT License](LICENSE) © 2026 Cherish Kumar Satpathy.
 
-*Third-party notes:* Google Fonts (`Fraunces`, `Plus Jakarta Sans`, `Caveat`) are loaded via Google Fonts under SIL Open Font License; icons are from `react-icons` (`Icons8 Flat Color Icons`).
+- **[Icons by Icons8](https://icons8.com/)** — The interface embeds [Papercut PNGs](https://icons8.com/icons/papercut) from the Icons8 CDN. The icons in the application and screenshot retain their [Icons8 licence](https://icons8.com/license). Keep the visible credit on every page using them. Do not redistribute standalone icons. If you supply a finished product containing Icons8 artwork to a third party, include the [full agreement](https://chat.icons8.com/hc/icons8-support/articles/5534926-universal-multimedia-license-agreement-for-icons8?theme=light) and obtain their express agreement to its terms.
+- The chain in the NexusLink wordmark uses the [Phosphor MIT licence](frontend/src/components/PaperNav.jsx). The interface uses Fraunces, Plus Jakarta Sans and Caveat from Google Fonts.
+- The technology grid uses [Skill Icons](https://github.com/tandpfun/skill-icons) and [Devicon](https://devicon.dev/) for identification. The trademarks belong to their respective owners.
 
 ## Author
 
-Crafted by **Cherish Kumar Satpathy** — [https://www.cherishkumarsatpathy.me/](https://www.cherishkumarsatpathy.me/)
+<p align="center">
+  Designed and crafted by <strong>Cherish Kumar Satpathy</strong><br><br>
+  <a href="https://github.com/Cherish01-spec"><img alt="Cherish01-spec on GitHub" src="https://img.shields.io/badge/Cherish01--spec-102C4C?style=flat-square&amp;logo=github&amp;logoColor=white"></a>
+  <a href="https://www.cherishkumarsatpathy.me/"><img alt="Cherish Kumar Satpathy’s portfolio" src="https://img.shields.io/badge/Portfolio-F7C344?style=flat-square&amp;logo=googlechrome&amp;logoColor=102C4C"></a>
+</p>
+
+<p align="center"><em>Shorten. Share. Simplify.</em> &nbsp;·&nbsp; <a href="#overview">Back to overview</a></p>

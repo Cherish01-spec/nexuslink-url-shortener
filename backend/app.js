@@ -23,8 +23,15 @@ function getAllowedOrigins() {
 }
 
 function getConfiguredBaseUrl() {
-    const configured = (process.env.BASE_URL || '').trim().replace(/\/+$/, '');
-    if (configured) return configured;
+    const configured = (process.env.BASE_URL || '').trim();
+    if (configured) {
+        const base = new URL(configured);
+        const localHttp = base.protocol === 'http:' && process.env.NODE_ENV !== 'production';
+        if ((!localHttp && base.protocol !== 'https:') || base.username || base.password) {
+            throw new Error('Invalid BASE_URL.');
+        }
+        return base.origin;
+    }
 
     // Vercel automatically sets VERCEL_PROJECT_PRODUCTION_URL without protocol
     if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
@@ -125,7 +132,7 @@ app.post('/api/shorten', async (req, res) => {
     try {
         baseUrl = resolveBaseUrl(req);
     } catch {
-        console.error('Missing BASE_URL configuration in production');
+        console.error('❌ Missing or invalid BASE_URL configuration');
         return res.status(500).json({ error: 'Service configuration error.' });
     }
 
@@ -147,7 +154,7 @@ app.post('/api/shorten', async (req, res) => {
     try {
         await connectToDatabase();
     } catch {
-        console.error('Database unavailable during /api/shorten');
+        console.error('❌ Database unavailable during /api/shorten');
         return res.status(503).json({ error: 'Database is temporarily unavailable. Please try again.' });
     }
 
@@ -173,7 +180,7 @@ app.post('/api/shorten', async (req, res) => {
             expiresAt: expiresAt.toISOString(),
         });
     } catch {
-        console.error('Error while shortening URL');
+        console.error('❌ Error while shortening URL');
         return res.status(500).json({ error: 'Failed to shorten URL.' });
     }
 });
@@ -187,7 +194,7 @@ app.get('/:shortCode', async (req, res) => {
     try {
         await connectToDatabase();
     } catch {
-        console.error('Database unavailable during redirect');
+        console.error('❌ Database unavailable during redirect');
         return res.status(503).send('Service temporarily unavailable. Please try again shortly.');
     }
 
@@ -215,7 +222,7 @@ app.get('/:shortCode', async (req, res) => {
 
         return res.redirect(302, validation.url);
     } catch {
-        console.error('Error during redirect lookup');
+        console.error('❌ Error during redirect lookup');
         return res.status(500).send('Unable to resolve link.');
     }
 });

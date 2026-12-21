@@ -10,7 +10,7 @@ function getCache() {
         globalThis[CACHE_KEY] = {
             conn: null,
             promise: null,
-            indexesEnsured: false,
+            indexesPending: false,
         };
     }
     return globalThis[CACHE_KEY];
@@ -40,15 +40,18 @@ function getConfiguredDbName() {
  * - Resets cleanly after a failed attempt so later requests can recover
  */
 async function connectToDatabase(options = {}) {
-    const uri = getConfiguredMongoUri(options.uriOverride);
-    const ensureIndexes = options.ensureIndexes !== false;
     const cache = getCache();
 
-    if (cache.conn && mongoose.connection.readyState === 1) {
-        return cache.conn;
+    if (cache.conn) {
+        if (isDatabaseConnected()) return cache.conn;
+        // The driver is reconnecting. Don't start a second pool during an outage.
+        throw new Error('MongoDB is reconnecting.');
     }
 
     if (!cache.promise) {
+        // Keep a failed local startup's index setup pending until a successful retry.
+        if (options.ensureIndexes === true) cache.indexesPending = true;
+        const uri = getConfiguredMongoUri(options.uriOverride);
         const dbName = getConfiguredDbName();
         cache.promise = mongoose
             .connect(uri, {
@@ -59,20 +62,26 @@ async function connectToDatabase(options = {}) {
                 socketTimeoutMS: 10000,
                 connectTimeoutMS: 5000,
                 autoIndex: false,
+                autoCreate: false,
             })
             .then(async (mongooseInstance) => {
-                if (ensureIndexes && !cache.indexesEnsured) {
-                    await Promise.all([Url.createIndexes(), RateLimit.createIndexes()]);
-                    cache.indexesEnsured = true;
+                if (cache.indexesPending) {
+                    try {
+                        await Promise.all([Url.createIndexes(), RateLimit.createIndexes()]);
+                        cache.indexesPending = false;
+                    } catch (error) {
+                        await mongoose.disconnect();
+                        throw error;
+                    }
                 }
                 cache.conn = mongooseInstance;
+                mongoose.connection.once('close', () => {
+                    cache.conn = null;
+                });
                 return mongooseInstance;
             })
-            .catch((error) => {
+            .finally(() => {
                 cache.promise = null;
-                cache.conn = null;
-                cache.indexesEnsured = false;
-                throw error;
             });
     }
 
@@ -83,7 +92,7 @@ async function disconnectDatabase() {
     const cache = getCache();
     cache.conn = null;
     cache.promise = null;
-    cache.indexesEnsured = false;
+    cache.indexesPending = false;
     if (mongoose.connection.readyState !== 0) {
         await mongoose.disconnect();
     }

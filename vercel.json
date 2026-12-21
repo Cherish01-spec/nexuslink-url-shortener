@@ -1,12 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "version": 2,
+  "regions": ["bom1"],
   "installCommand": "npm --prefix backend ci --omit=dev && npm --prefix frontend ci --include=dev",
-  "buildCommand": "npm --prefix frontend run build",
+  "buildCommand": "npm --prefix backend run ensure-indexes && npm --prefix frontend run build",
   "outputDirectory": "frontend/dist",
   "functions": {
     "api/index.js": {
-      "includeFiles": "backend/**",
       "excludeFiles": "backend/{.env,.env.*,test/**,scripts/**,Dockerfile,.dockerignore}"
     }
   },

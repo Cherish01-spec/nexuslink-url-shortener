@@ -9,6 +9,7 @@ function renderExpiredPage(homeUrl = '/') {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
   <title>Snip! This link is gone. — NexusLink</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -84,8 +85,8 @@ function renderExpiredPage(homeUrl = '/') {
   <main class="card">
     <span class="tape" aria-hidden="true"></span>
     <h1>Snip! This link is gone.</h1>
-    <p>This link has expired or doesn't exist. NexusLink links are valid for 24 hours.</p>
-    <a class="btn" href="${safeHome}">Create a new link &#8599;</a>
+    <p>NexusLink links are valid for 24 hours. Check the address or ask for a fresh link.</p>
+    <a class="btn" href="${safeHome}">Create a new link</a>
   </main>
 </body>
 </html>`;

@@ -1,4 +1,5 @@
 import PaperIcon from './PaperIcon.jsx';
+import PaperButton from './PaperButton.jsx';
 import PaperDefs from './PaperDefs.jsx';
 import PaperBackdrop from './PaperBackdrop.jsx';
 import MaskingTape from './MaskingTape.jsx';
@@ -26,15 +27,10 @@ export default function ExpiredLinkPage() {
             <p className="expired-desc">
               NexusLink links are valid for 24 hours. Check the address or ask for a fresh link.
             </p>
-            <a href="/" className="paper-btn expired-cta">
-              <span className="paper-btn__layer paper-btn__layer--bottom" aria-hidden="true" />
-              <span className="paper-btn__layer paper-btn__layer--mid" aria-hidden="true" />
-              <span className="paper-btn__face" aria-hidden="true" />
-              <span className="paper-btn__content">
-                Create a new link <PaperIcon name="right" />
-              </span>
-            </a>
-            <a className="icon-credit" href="https://icons8.com/" rel="noreferrer">Icons by Icons8</a>
+            <PaperButton href="/" className="expired-cta">
+              Create a new link <PaperIcon name="right" />
+            </PaperButton>
+            <a className="icon-credit" href="https://icons8.com/" rel="noreferrer" aria-label="Icons by Icons8">Icons8</a>
           </section>
         </div>
       </main>

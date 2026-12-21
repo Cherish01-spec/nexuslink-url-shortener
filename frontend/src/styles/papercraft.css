@@ -101,47 +101,24 @@ body {
   pointer-events: none;
 }
 
-.paper-brand {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-}
-
-.paper-nav__contact {
-  display: inline-flex;
-  align-items: center;
-  padding: 8px 16px;
-  border: 1.5px solid var(--paper-cream);
-  border-radius: var(--radius-paper-sm);
-  color: var(--paper-cream);
-  font-size: 14px;
-  font-weight: 700;
-  text-decoration: none;
-  transition: transform var(--dur-fast) var(--ease-paper);
-}
-
-.paper-nav__contact:is(:hover, :focus-visible) {
-  background: var(--paper-cream) var(--tex-cream) center / 220px;
-  color: var(--paper-navy);
-  transform: rotate(-1.5deg);
-}
-
 .icon-credit {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-width: 44px;
   min-height: 24px;
   color: var(--ink-on-dark);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
-  text-underline-offset: 3px;
+  text-underline-offset: 2px;
 }
 
 .hero > .icon-credit {
   position: absolute;
   bottom: max(8px, env(safe-area-inset-bottom));
-  padding: 2px 9px;
-  background: var(--paper-navy) var(--tex-navy) center / 380px;
-  border-radius: var(--radius-paper-sm);
+  border-block: 3px solid transparent;
+  background: var(--paper-navy) padding-box;
+  border-radius: 4px;
 }
 
 .expired-sheet .icon-credit {
@@ -194,6 +171,7 @@ body {
   font-weight: 700;
   font-size: 15px;
   color: var(--ink);
+  text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
   padding: 12px 24px;
@@ -292,7 +270,7 @@ body {
   cursor: not-allowed;
 }
 
-.paper-nav__cta {
+.paper-nav .paper-btn {
   padding: 9px 20px;
   font-size: 14px;
 }
@@ -1173,15 +1151,6 @@ body {
     padding: 7px clamp(8px, 3vw, 18px) 5px;
   }
 
-  .paper-brand {
-    gap: clamp(8px, 3vw, 16px);
-  }
-
-  .paper-nav__contact {
-    padding: 10px clamp(7px, 2vw, 12px);
-    font-size: 13px;
-  }
-
   .hero > .icon-credit {
     left: max(12px, env(safe-area-inset-left));
   }
@@ -1196,7 +1165,7 @@ body {
     font-size: 24px;
   }
 
-  .paper-nav__cta {
+  .paper-nav .paper-btn {
     padding: 11px clamp(8px, 3vw, 14px);
     font-size: 13px;
   }
@@ -1307,10 +1276,6 @@ body {
   }
 }
 
-@media (max-width: 375px) {
-  .paper-nav__cta .icon-inline { display: none; }
-}
-
 @media (max-width: 420px) {
   .scissors-stage {
     height: clamp(52px, 15svh - 47px, 78px);
@@ -1336,7 +1301,6 @@ body {
 @media (max-width: 340px) {
   .paper-logo { font-size: 17px; gap: 4px; }
   .paper-logo__icon { font-size: 21px; }
-  .paper-brand { gap: 8px; }
 
   .paper-badge {
     gap: 2px;

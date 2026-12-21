@@ -66,10 +66,6 @@ export default function App() {
 
   const invalid = toast?.visible && toast.kind === 'validation';
 
-  const focusShortener = () => {
-    inputRef.current?.focus();
-  };
-
   const handleShorten = async (event) => {
     if (event) event.preventDefault();
     if (requestRef.current) return;
@@ -181,7 +177,7 @@ export default function App() {
     <div className="page-shell">
       <PaperDefs />
       <PaperBackdrop />
-      <PaperNav onCtaClick={focusShortener} />
+      <PaperNav />
 
       <main id="home" className="hero">
         <div className="scissors-stage">
@@ -377,7 +373,7 @@ export default function App() {
         </div>
 
         <PortfolioPaperPeel />
-        <a className="icon-credit" href="https://icons8.com/" rel="noreferrer">Icons by Icons8</a>
+        <a className="icon-credit" href="https://icons8.com/" rel="noreferrer" aria-label="Icons by Icons8">Icons8</a>
       </main>
 
       <span role="status" className="sr-only">{shortUrl && 'Your short link is ready to copy.'}</span>

@@ -377,6 +377,7 @@ export default function App() {
         </div>
 
         <PortfolioPaperPeel />
+        <a className="icon-credit" href="https://icons8.com/" rel="noreferrer">Icons by Icons8</a>
       </main>
 
       <span role="status" className="sr-only">{shortUrl && 'Your short link is ready to copy.'}</span>

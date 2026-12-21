@@ -38,7 +38,10 @@ export default function PaperNav({ onCtaClick }) {
               Nexus<span className="paper-logo__accent">Link</span>
             </span>
           </a>
-          <a className="icon-credit" href="https://icons8.com/" rel="noreferrer">Icons by Icons8</a>
+          {/* The portfolio renders its contact heading after the initial anchor jump. */}
+          <a className="paper-nav__contact" href="https://www.cherishkumarsatpathy.me/#contact:~:text=Let%27s%20Create">
+            Contact
+          </a>
         </div>
 
         <PaperButton onClick={onCtaClick} className="paper-nav__cta">

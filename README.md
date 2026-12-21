@@ -345,7 +345,7 @@ curl -i http://localhost:8080/api/health
 
 ## Performance
 
-- **Browser** — Ordinary typing stays outside React state. The four corners stay still, the signature draws once, and the ticket uses the creation response directly.
+- **Browser** — Ordinary typing stays outside React state. The paper corners move on tablets and desktops and stay still on phones or with reduced motion enabled. The signature draws once, and the ticket uses the creation response directly.
 - **Creation** — Warm requests reuse a connection pool. A single atomic update handles both limits for new client buckets, followed by an insert. Pre-upgrade buckets keep their separate counters until the UTC day ends.
 - **Redirects** — A single indexed, lean lookup returns the destination and expiration. No click record is written. Index preparation runs at deployment or local startup.
 
